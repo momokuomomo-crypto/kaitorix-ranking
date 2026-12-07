@@ -36,7 +36,10 @@ def is_num(s):
 def render_table(lines):
     rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
     head, body = rows[0], [r for r in rows[2:]]
-    num_cols = {i for i in range(len(head)) if body and all(is_num(r[i]) for r in body if i < len(r) and r[i])}
+    def numeric(i):
+        vals = [r[i] for r in body if i < len(r) and r[i]]
+        return bool(vals) and sum(is_num(v) for v in vals) * 2 > len(vals)
+    num_cols = {i for i in range(len(head)) if numeric(i)}
     th = "".join(f'<th class="{"num" if i in num_cols else ""}">{esc(h)}</th>' for i, h in enumerate(head))
     trs = []
     for r in body:
@@ -99,9 +102,9 @@ def parse_sections(md):
 def grade_counts(md):
     counts = {}
     for g in "ABC":
-        m = re.search(rf"\*\*{g}：(\d+)件\*\*|{g}：\*\*(\d+)件\*\*|-\s*\*\*{g}：(\d+)件", md)
+        m = re.search(rf"\*\*{g}[^：*\n]{{0,4}}：(\d+)件", md)
         if m:
-            counts[g] = next(x for x in m.groups() if x)
+            counts[g] = m.group(1)
     return counts
 
 
