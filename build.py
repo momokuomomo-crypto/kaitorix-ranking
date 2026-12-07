@@ -120,6 +120,28 @@ TEMPLATE = r"""<!DOCTYPE html>
   td.name a { color: inherit; text-decoration: none; }
   td.name a:hover { text-decoration: underline; }
   .foot { color: var(--muted); font-size: 12px; margin-top: 12px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .panel[hidden] { display: none; }
+  .panel input[type=text] {
+    padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--text); font-size: 14px;
+  }
+  .panel input#shareName { width: 9em; }
+  .panel input#shareUrl { flex: 1 1 260px; min-width: 0; font-size: 12px; color: var(--muted); }
+  .panel .hint { flex-basis: 100%; color: var(--muted); font-size: 12px; margin: 0; }
+  a.btn {
+    padding: 6px 10px; border-radius: 8px; font-size: 13px; text-decoration: none;
+    background: #06c755; color: #fff; border: 1px solid #06c755;
+  }
+  .banner { border-color: var(--accent); }
+  .banner .msg { flex: 1 1 260px; }
+  .banner .msg b { color: var(--accent); }
+  .banner .sub { color: var(--muted); font-size: 12px; }
+  td.chk input:disabled { cursor: default; opacity: 1; }
   @media (max-width: 640px) { h1 { font-size: 17px; } }
 </style>
 </head>
@@ -129,10 +151,28 @@ TEMPLATE = r"""<!DOCTYPE html>
   <p class="meta">取得日時: __FETCHED__　出典: <a href="__SOURCE_URL__" target="_blank" rel="noopener">__SOURCE_LABEL__</a></p>
   <p class="note">差額 = 買取価格 + 予想ポイント還元 − 販売価格（現金だけの差ではない）</p>
 
+  <div class="panel banner" id="banner" hidden>
+    <div class="msg">
+      <div><b id="bannerFrom"></b> のチェックを表示中（見るだけ・自分のチェックは変わらない）</div>
+      <div class="sub" id="bannerSub"></div>
+    </div>
+    <button id="mergeBtn" title="相手のチェックを自分のチェックに追加する">自分のチェックに取り込む</button>
+    <button id="backBtn" class="primary">自分のチェックに戻る</button>
+  </div>
+
+  <div class="panel" id="sharePanel" hidden>
+    <input type="text" id="shareName" placeholder="名前（任意）" maxlength="20">
+    <input type="text" id="shareUrl" readonly>
+    <button id="copyBtn" class="primary">コピー</button>
+    <a class="btn" id="lineBtn" href="#" target="_blank" rel="noopener">LINEで送る</a>
+    <p class="hint">このリンクを開くと、今のチェック状態がそのまま見える。チェックを変えたらリンクを作り直して送ってね。</p>
+  </div>
+
   <div class="toolbar">
     <input type="search" id="q" placeholder="商品名・買取店・販売元で絞り込み">
     <label><input type="checkbox" id="hideChecked"> チェック済みを隠す</label>
     <span class="count" id="count"></span>
+    <button id="shareBtn" class="primary" title="自分のチェック状態を送るためのリンクを作る">共有リンク</button>
     <button id="exportBtn" title="チェック状態をJSONで保存">書き出し</button>
     <button id="importBtn" title="書き出したJSONを読み込む">読み込み</button>
     <button id="resetBtn">全解除</button>
@@ -155,7 +195,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <tbody id="tbody"></tbody>
     </table>
   </div>
-  <p class="foot">チェック状態はこのブラウザ（localStorage）に保存される。別の端末に移すときは「書き出し」→「読み込み」で。</p>
+  <p class="foot">チェック状態はこのブラウザ（localStorage）に保存される。人に見せるときは「共有リンク」を作って送ってね。</p>
 </div>
 
 <script>
@@ -174,6 +214,8 @@ function saveChecks() {
 }
 
 let checks = loadChecks();
+let shared = null;  // 共有リンクで開いたとき: { from, at, set, missing }
+const active = () => (shared ? shared.set : checks);
 let sortKey = "rank", sortDir = 1;
 
 const tbody = document.getElementById("tbody");
@@ -192,7 +234,7 @@ function render() {
   const term = q.value.trim().toLowerCase();
   const rows = DATA
     .filter(r => !term || [r.name, r.shop, r.seller].join(" ").toLowerCase().includes(term))
-    .filter(r => !(hideChecked.checked && checks.has(r.name)))
+    .filter(r => !(hideChecked.checked && active().has(r.name)))
     .sort((a, b) => {
       const x = a[sortKey], y = b[sortKey];
       if (x == null && y == null) return a.rank - b.rank;
@@ -204,15 +246,17 @@ function render() {
 
   tbody.replaceChildren(...rows.map(r => {
     const tr = document.createElement("tr");
-    if (checks.has(r.name)) tr.classList.add("checked");
+    if (active().has(r.name)) tr.classList.add("checked");
 
     const tdChk = document.createElement("td");
     tdChk.className = "chk";
     const cb = document.createElement("input");
     cb.type = "checkbox";
-    cb.checked = checks.has(r.name);
+    cb.checked = active().has(r.name);
+    cb.disabled = !!shared;
     cb.setAttribute("aria-label", r.name);
     cb.addEventListener("change", () => {
+      if (shared) return;
       cb.checked ? checks.add(r.name) : checks.delete(r.name);
       saveChecks();
       if (hideChecked.checked) render();
@@ -242,7 +286,7 @@ function render() {
 }
 
 function updateCount(shown) {
-  const done = DATA.filter(r => checks.has(r.name)).length;
+  const done = DATA.filter(r => active().has(r.name)).length;
   const s = shown == null ? tbody.children.length : shown;
   countEl.innerHTML = `チェック <b>${done}</b> / ${DATA.length}　表示 ${s}件`;
 }
@@ -261,6 +305,7 @@ q.addEventListener("input", render);
 hideChecked.addEventListener("change", render);
 
 document.getElementById("resetBtn").addEventListener("click", () => {
+  if (shared) leaveShared();
   if (!checks.size) return;
   if (!confirm(`チェック ${checks.size} 件を全部外す？`)) return;
   checks.clear(); saveChecks(); render();
@@ -292,6 +337,99 @@ importFile.addEventListener("change", async () => {
   importFile.value = "";
 });
 
+
+// ---- 共有リンク ----
+// 商品名を短いハッシュにしてURLの # 以降に入れる（サーバーには送られない）
+function h(name) {
+  let x = 0x811c9dc5;
+  for (const ch of name) { x ^= ch.codePointAt(0); x = Math.imul(x, 0x01000193) >>> 0; }
+  return x.toString(36);
+}
+const byHash = new Map(DATA.map(r => [h(r.name), r.name]));
+const NAME_KEY = "kaitorix-ranking-sharename";
+
+function buildShareUrl() {
+  const p = new URLSearchParams();
+  const name = shareName.value.trim();
+  if (name) p.set("from", name);
+  p.set("at", new Date().toISOString().slice(0, 16));
+  p.set("c", DATA.filter(r => checks.has(r.name)).map(r => h(r.name)).join("."));
+  return location.origin + location.pathname + "#" + p.toString();
+}
+
+function fmtAt(s) {
+  const d = new Date(s + (s && s.length === 16 ? ":00Z" : ""));
+  if (isNaN(d)) return "";
+  return d.toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (!p.has("c")) { shared = null; banner.hidden = true; return; }
+  const hs = p.get("c").split(".").filter(Boolean);
+  const set = new Set();
+  let missing = 0;
+  hs.forEach(x => { const n = byHash.get(x); n ? set.add(n) : missing++; });
+  shared = { from: p.get("from") || "相手", at: p.get("at") || "", set, missing };
+  document.getElementById("bannerFrom").textContent = shared.from;
+  const parts = [];
+  const at = fmtAt(shared.at);
+  if (at) parts.push(at + " 時点");
+  parts.push(`チェック ${set.size} 件`);
+  if (missing) parts.push(`今のランキングにない商品 ${missing} 件は表示されない`);
+  document.getElementById("bannerSub").textContent = parts.join("・");
+  banner.hidden = false;
+  sharePanel.hidden = true;
+  window.scrollTo(0, 0);
+}
+
+function leaveShared() {
+  history.replaceState(null, "", location.pathname + location.search);
+  shared = null; banner.hidden = true; render();
+}
+
+const banner = document.getElementById("banner");
+const sharePanel = document.getElementById("sharePanel");
+const shareName = document.getElementById("shareName");
+const shareUrl = document.getElementById("shareUrl");
+const lineBtn = document.getElementById("lineBtn");
+try { shareName.value = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
+
+function refreshShare() {
+  const url = buildShareUrl();
+  shareUrl.value = url;
+  const text = `買取X 差額ランキングのチェック（${checks.size}件）\n${url}`;
+  lineBtn.href = "https://line.me/R/share?text=" + encodeURIComponent(text);
+}
+
+document.getElementById("shareBtn").addEventListener("click", () => {
+  if (shared) leaveShared();
+  sharePanel.hidden = !sharePanel.hidden;
+  if (!sharePanel.hidden) refreshShare();
+});
+shareName.addEventListener("input", () => {
+  try { localStorage.setItem(NAME_KEY, shareName.value.trim()); } catch (e) {}
+  refreshShare();
+});
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("copyBtn");
+  try { await navigator.clipboard.writeText(shareUrl.value); }
+  catch (e) { shareUrl.select(); document.execCommand("copy"); }
+  btn.textContent = "コピーした！";
+  setTimeout(() => (btn.textContent = "コピー"), 1500);
+});
+document.getElementById("backBtn").addEventListener("click", leaveShared);
+document.getElementById("mergeBtn").addEventListener("click", () => {
+  if (!shared) return;
+  const before = checks.size;
+  shared.set.forEach(n => checks.add(n));
+  saveChecks();
+  const added = checks.size - before;
+  leaveShared();
+  countEl.insertAdjacentHTML("beforeend", `　<span>（${added}件取り込んだ）</span>`);
+});
+window.addEventListener("hashchange", () => { readHash(); render(); });
+readHash();
 document.querySelector('th[data-key="rank"]').classList.add("asc");
 render();
 </script>
