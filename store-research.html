@@ -72,7 +72,12 @@
   .places { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; font-size: 12px; }
   .places span { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; }
   .places .lbl { border: none; padding-left: 0; color: var(--muted); }
-  .prices { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 6px 0 8px; }
+  .prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 8px; }
+  .prices.four { grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 560px) { .prices.four { grid-template-columns: repeat(4, 1fr); } }
+  .pbox.list { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .mymemo { width: 100%; margin-top: 8px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+  .memo-view { margin: 8px 0 0; font-size: 13px; padding: 6px 8px; border-left: 3px solid var(--found); background: var(--found-bg); border-radius: 4px; }
   .pbox { background: var(--bg); border-radius: 8px; padding: 6px 8px; min-width: 0; }
   .pbox .k { font-size: 11px; color: var(--muted); }
   .pbox .v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -117,7 +122,7 @@
   </div>
 
   <div class="sticky">
-    <input type="search" id="q" class="search" placeholder="商品名・JAN・メーカーで検索" autocomplete="off" enterkeyhint="search">
+    <input type="search" id="q" class="search" placeholder="商品名・JAN・メーカー・メモで検索" autocomplete="off" enterkeyhint="search">
     <div class="chips" id="storeChips"></div>
     <div class="row">
       <select id="genre" aria-label="ジャンル"></select>
@@ -136,7 +141,7 @@
   <div class="list" id="list"></div>
 
   <p class="note">
-    買取価格は買取Xの最高値、参考販売価格は調査時の通販最安値（店頭の値段とは違う）。差額 = 買取最高値 − 参考販売価格。
+    買取価格は買取Xの最高値、参考販売価格は調査時の通販最安値（店頭の値段とは違う）。差額 = 買取最高値 − 定価（分かっている商品）または参考販売価格。
     「買える場所」は推定。最後は店の棚の値段を見て判断してね。価格グラフは Keepa（Amazon.co.jp 直近90日）。
     チェックはこのブラウザに保存される。
   </p>
@@ -152,11 +157,16 @@ const sgn = n => (n == null ? "—" : (n > 0 ? "+" : "") + n.toLocaleString("ja-
 const $ = id => document.getElementById(id);
 const norm = s => (s || "").normalize("NFKC").toLowerCase().replace(/[\s\u3000]+/g, " ").trim();
 
-let ITEMS = [], status = {}, shared = null, store = "全て";
+const MEMO_KEY = "store-research-memo-v1";
+let ITEMS = [], status = {}, memo = {}, shared = null, store = "全て", SEED = "";
 try { status = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { status = {}; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(status)); } catch (e) {} };
+try { memo = JSON.parse(localStorage.getItem(MEMO_KEY) || "{}"); } catch (e) { memo = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(status)); localStorage.setItem(MEMO_KEY, JSON.stringify(memo)); } catch (e) {} };
 const active = () => (shared ? shared.status : status);
-const diffOf = it => (it.ref && it.ref.price != null && it.buy && it.buy.price != null) ? it.buy.price - it.ref.price : null;
+const activeMemo = () => (shared ? shared.memo : memo);
+// 差額の基準：定価（店頭で買える想定の値段）があればそれ、なければ通販の参考販売価格
+const basePrice = it => (it.list && it.list.price != null) ? it.list.price : (it.ref && it.ref.price != null ? it.ref.price : null);
+const diffOf = it => { const b = basePrice(it); return (b != null && it.buy && it.buy.price != null) ? it.buy.price - b : null; };
 
 function daysSince(d) {
   const t = new Date(d + "T00:00:00+09:00");
@@ -184,7 +194,7 @@ function card(it) {
   const st = active()[it.jan] || "";
   const c = el("article", "card" + (st ? " st-" + st : ""));
   const tags = el("div", "tags");
-  if (daysSince(it.added) <= 7) tags.append(el("span", "tag new", "NEW"));
+  if (daysSince(it.added) <= 7 && it.added !== SEED) tags.append(el("span", "tag new", "NEW"));
   if (it.genre) tags.append(el("span", "tag genre", it.genre));
   if (st) tags.append(el("span", "tag", LABEL[st]));
   c.append(tags, el("p", "name", it.name));
@@ -195,12 +205,13 @@ function card(it) {
   c.append(pl);
 
   const d = diffOf(it);
-  const pr = el("div", "prices");
+  const pr = el("div", "prices" + (it.list && it.list.price != null ? " four" : ""));
   const box = (k, v, s, cls) => { const b = el("div", "pbox"); b.append(el("div", "k", k), el("div", "v" + (cls ? " " + cls : ""), v), el("div", "s", s || "")); return b; };
+  pr.append(box("買取最高値", it.buy ? yen(it.buy.price) : "—", it.buy ? `${it.buy.shop}・${md(it.buy.date)}` : ""));
+  if (it.list && it.list.price != null) { const lb = box("定価（店頭）", yen(it.list.price), it.list.note || "店頭で買える想定"); lb.classList.add("list"); pr.append(lb); }
   pr.append(
-    box("買取最高値", it.buy ? yen(it.buy.price) : "—", it.buy ? `${it.buy.shop}・${md(it.buy.date)}` : ""),
-    box("参考販売価格", it.ref ? yen(it.ref.price) : "不明", it.ref ? `${it.ref.shop}・${md(it.ref.date)}` : "未確認"),
-    box("差額", sgn(d), "現金・送料別", d == null ? "" : (d > 0 ? "pos" : "neg")),
+    box(it.list ? "通販最安" : "参考販売価格", it.ref ? yen(it.ref.price) : "不明", it.ref ? `${it.ref.shop}・${md(it.ref.date)}` : "未確認"),
+    box(it.list ? "差額（定価で買えたら）" : "差額", sgn(d), "現金・送料別", d == null ? "" : (d > 0 ? "pos" : "neg")),
   );
   c.append(pr);
 
@@ -234,6 +245,14 @@ function card(it) {
     sb.append(b);
   });
   c.append(sb);
+  const mm = activeMemo()[it.jan] || "";
+  if (shared) {
+    if (mm) c.append(el("p", "memo-view", "📝 " + mm));
+  } else if (st) {
+    const inp = Object.assign(document.createElement("input"), { type: "text", className: "mymemo", value: mm, maxLength: 60, placeholder: "店と値段のメモ（例：ドンキ蒲田 6,600円）" });
+    inp.addEventListener("input", () => { const v = inp.value.trim(); if (v) memo[it.jan] = v; else delete memo[it.jan]; save(); });
+    c.append(inp);
+  }
   return c;
 }
 
@@ -242,7 +261,7 @@ function render() {
   const terms = norm($("q").value).split(" ").filter(Boolean);
   let rows = ITEMS.filter(i => store === "全て" || (i.places || []).includes(store))
                   .filter(i => !g || i.genre === g)
-                  .filter(i => { if (!terms.length) return true; const h = norm([i.name, i.jan, i.asin, i.maker, i.genre, i.memo, (i.places || []).join(" ")].join(" ")); return terms.every(t => h.includes(t)); });
+                  .filter(i => { if (!terms.length) return true; const h = norm([i.name, i.jan, i.asin, i.maker, i.genre, i.memo, (i.keywords || []).join(" "), (i.places || []).join(" "), activeMemo()[i.jan]].join(" ")); return terms.every(t => h.includes(t)); });
   const base = rows.length;
   if (hide) rows = rows.filter(i => !active()[i.jan]);
   rows.sort(sort === "diff"
@@ -261,6 +280,8 @@ function buildShareUrl() {
   if (name) p.set("from", name);
   p.set("at", new Date().toISOString().slice(0, 16));
   p.set("s", Object.entries(status).filter(([j, v]) => LABEL[v]).map(([j, v]) => j + v).join("."));
+  const mm = Object.fromEntries(Object.entries(memo).filter(([j, v]) => status[j] && v));
+  if (Object.keys(mm).length) p.set("m", JSON.stringify(mm));
   return location.origin + location.pathname + "#" + p.toString();
 }
 function refreshShare() {
@@ -273,7 +294,9 @@ function readHash() {
   if (!p.has("s")) { shared = null; $("banner").hidden = true; return; }
   const st = {};
   p.get("s").split(".").forEach(x => { const m = /^(\d{8,14})([fbn])$/.exec(x); if (m) st[m[1]] = m[2]; });
-  shared = { from: p.get("from") || "相手", at: p.get("at") || "", status: st };
+  let mm = {};
+  try { const o = JSON.parse(p.get("m") || "{}"); for (const [j, v] of Object.entries(o)) if (/^\d{8,14}$/.test(j) && typeof v === "string") mm[j] = v.slice(0, 60); } catch (e) {}
+  shared = { from: p.get("from") || "相手", at: p.get("at") || "", status: st, memo: mm };
   $("bannerFrom").textContent = shared.from;
   const cnt = k => Object.values(st).filter(v => v === k).length;
   const d = new Date((shared.at || "") + ":00Z");
@@ -292,7 +315,7 @@ $("copyBtn").addEventListener("click", async () => {
   $("copyBtn").textContent = "コピーした！"; setTimeout(() => ($("copyBtn").textContent = "コピー"), 1500);
 });
 $("backBtn").addEventListener("click", leaveShared);
-$("mergeBtn").addEventListener("click", () => { if (!shared) return; Object.assign(status, shared.status); save(); leaveShared(); });
+$("mergeBtn").addEventListener("click", () => { if (!shared) return; Object.assign(status, shared.status); for (const [j, v] of Object.entries(shared.memo)) if (!memo[j]) memo[j] = v; save(); leaveShared(); });
 window.addEventListener("hashchange", () => { readHash(); render(); });
 ["genre", "sort", "hideDone"].forEach(id => $(id).addEventListener("change", render));
 $("q").addEventListener("input", render);
@@ -302,6 +325,7 @@ fetch(DATA_URL, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => {
     ITEMS = (d.items || []).filter(i => i && i.name && i.jan);
+    SEED = d.seedDate || "";
     $("meta").textContent = `${ITEMS.length}件・データ更新 ${md(d.updated)}`;
     buildFilters(); readHash(); render();
   })
