@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>店舗仕入れ 候補リスト</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #fff; --text: #1d1d1f; --muted: #6b6b70; --line: #e4e4e0;
+    --accent: #0a7d4f; --accent-bg: #e8f5ee; --neg: #b3261e; --warn: #9a6700; --warn-bg: #fdf4dc;
+    --found: #1f6feb; --found-bg: #e7f0fd; --none-bg: #efefec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151517; --card: #1e1e21; --text: #ececee; --muted: #9a9aa2; --line: #2e2e33;
+      --accent: #3ccf8e; --accent-bg: #1c2b24; --neg: #ff8a80; --warn: #e3b341; --warn-bg: #2d2615;
+      --found: #6ea8fe; --found-bg: #1b2433; --none-bg: #26262a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    font-size: 15px; line-height: 1.5; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px 12px calc(40px + env(safe-area-inset-bottom)); }
+  nav { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 12px; padding: 4px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; scrollbar-width: none; }
+  nav a { flex: 0 0 auto; padding: 6px 12px; border-radius: 7px; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  nav a.cur { color: #fff; background: var(--accent); font-weight: 600; }
+  h1 { font-size: 19px; margin: 4px 0 2px; }
+  .meta { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+  .sticky { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 6px 0 8px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .chip { flex: 0 0 auto; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--card); color: var(--text); font-size: 14px; cursor: pointer; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  select, button, .btnlink {
+    font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--text); }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .count { font-size: 14px; margin: 6px 0 0; }
+  .count b { color: var(--accent); }
+  label.tog { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; color: var(--muted); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 0 0 10px;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .panel[hidden] { display: none; }
+  .panel input[type=text] { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--text); min-width: 0; }
+  #shareName { width: 8em; }
+  #shareUrl { flex: 1 1 200px; font-size: 12px; color: var(--muted); }
+  .line { background: #06c755; border-color: #06c755; color: #fff; text-decoration: none; }
+  .hint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12px; }
+  .banner { border-color: var(--accent); }
+  .banner .msg { flex: 1 1 220px; font-size: 14px; }
+  .banner .msg b { color: var(--accent); }
+  .banner .sub { color: var(--muted); font-size: 12px; }
+
+  .list { display: grid; gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .card.st-f { border-color: var(--found); }
+  .card.st-b { border-color: var(--accent); background: var(--accent-bg); }
+  .card.st-n { opacity: .6; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--none-bg); color: var(--muted); }
+  .tag.new { background: #d93025; color: #fff; font-weight: 700; }
+  .tag.genre { background: var(--accent-bg); color: var(--accent); }
+  .name { font-size: 16px; font-weight: 600; margin: 0 0 2px; line-height: 1.4; }
+  .maker { font-size: 12px; color: var(--muted); }
+  .places { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; font-size: 12px; }
+  .places span { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; }
+  .places .lbl { border: none; padding-left: 0; color: var(--muted); }
+  .prices { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 6px 0 8px; }
+  .pbox { background: var(--bg); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+  .pbox .k { font-size: 11px; color: var(--muted); }
+  .pbox .v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pbox .s { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v.pos { color: var(--accent); } .v.neg { color: var(--neg); }
+  .graph { display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .graph img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; }
+  .graph-fallback { display: block; padding: 14px; text-align: center; font-size: 13px; color: var(--muted); background: var(--bg); border-radius: 8px; }
+  .klink { display: inline-block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .memo { margin: 8px 0 0; padding: 6px 8px; background: var(--warn-bg); color: var(--warn); border-radius: 8px; font-size: 13px; }
+  .foot { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+  .status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .status button { padding: 10px 4px; font-size: 14px; }
+  .status button.on.f { background: var(--found); border-color: var(--found); color: #fff; }
+  .status button.on.b { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .status button.on.n { background: var(--muted); border-color: var(--muted); color: #fff; }
+  .status button:disabled { cursor: default; }
+  .empty, .err { padding: 24px; text-align: center; color: var(--muted); }
+  .note { color: var(--muted); font-size: 12px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a href="./">差額ランキング TOP100</a><a href="abc.html">ABC判定 TOP100</a><a href="abc-rest.html">ABC判定 残り＋新規入り</a><a class="cur" href="store-research.html">店舗仕入れ候補</a>
+  </nav>
+  <h1>店舗仕入れ 候補リスト</h1>
+  <p class="meta" id="meta">読み込み中…</p>
+
+  <div class="panel banner" id="banner" hidden>
+    <div class="msg"><div><b id="bannerFrom"></b> のチェックを表示中（見るだけ）</div><div class="sub" id="bannerSub"></div></div>
+    <button id="mergeBtn">自分のに取り込む</button>
+    <button id="backBtn" class="primary">自分のチェックに戻る</button>
+  </div>
+
+  <div class="panel" id="sharePanel" hidden>
+    <input type="text" id="shareName" placeholder="名前（任意）" maxlength="20">
+    <input type="text" id="shareUrl" readonly>
+    <button id="copyBtn" class="primary">コピー</button>
+    <a class="btnlink line" id="lineBtn" href="#" target="_blank" rel="noopener">LINEで送る</a>
+    <p class="hint">このリンクを開くと、今のチェック状態（見つけた／買った／無かった）がそのまま見える。</p>
+  </div>
+
+  <div class="sticky">
+    <div class="chips" id="storeChips"></div>
+    <div class="row">
+      <select id="genre" aria-label="ジャンル"></select>
+      <select id="sort" aria-label="並び替え">
+        <option value="added">追加日が新しい順</option>
+        <option value="diff">買取差額が大きい順</option>
+      </select>
+      <label class="tog"><input type="checkbox" id="hideDone"> チェック済みを隠す</label>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <p class="count" id="count"></p>
+      <button id="shareBtn" class="primary">共有リンク</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <p class="note">
+    買取価格は買取Xの最高値、参考販売価格は調査時の通販最安値（店頭の値段とは違う）。差額 = 買取最高値 − 参考販売価格。
+    「買える場所」は推定。最後は店の棚の値段を見て判断してね。価格グラフは Keepa（Amazon.co.jp 直近90日）。
+    チェックはこのブラウザに保存される。
+  </p>
+</div>
+
+<script>
+const DATA_URL = "data/store-items.json";
+const KEY = "store-research-status-v1";
+const NAME_KEY = "kaitorix-ranking-sharename";
+const LABEL = { f: "見つけた", b: "買った", n: "無かった" };
+const yen = n => (n == null ? "—" : n.toLocaleString("ja-JP"));
+const sgn = n => (n == null ? "—" : (n > 0 ? "+" : "") + n.toLocaleString("ja-JP"));
+const $ = id => document.getElementById(id);
+
+let ITEMS = [], status = {}, shared = null, store = "全て";
+try { status = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { status = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(status)); } catch (e) {} };
+const active = () => (shared ? shared.status : status);
+const diffOf = it => (it.ref && it.ref.price != null && it.buy && it.buy.price != null) ? it.buy.price - it.ref.price : null;
+
+function daysSince(d) {
+  const t = new Date(d + "T00:00:00+09:00");
+  return isNaN(t) ? 999 : Math.floor((Date.now() - t) / 86400000);
+}
+function md(d) { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(d || ""); return m ? `${+m[1]}/${+m[2]}` : (d || ""); }
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function buildFilters() {
+  const stores = ["全て", ...new Set(ITEMS.flatMap(i => i.places || []))];
+  $("storeChips").replaceChildren(...stores.map(s => {
+    const b = el("button", "chip" + (s === store ? " on" : ""), s);
+    b.addEventListener("click", () => { store = s; buildFilters(); render(); });
+    return b;
+  }));
+  const g = $("genre"), cur = g.value;
+  const genres = [...new Set(ITEMS.map(i => i.genre).filter(Boolean))];
+  g.replaceChildren(el("option", null, "ジャンル：全て"), ...genres.map(x => { const o = el("option", null, x); o.value = x; return o; }));
+  g.firstChild.value = "";
+  g.value = genres.includes(cur) ? cur : "";
+}
+
+function card(it) {
+  const st = active()[it.jan] || "";
+  const c = el("article", "card" + (st ? " st-" + st : ""));
+  const tags = el("div", "tags");
+  if (daysSince(it.added) <= 7) tags.append(el("span", "tag new", "NEW"));
+  if (it.genre) tags.append(el("span", "tag genre", it.genre));
+  if (st) tags.append(el("span", "tag", LABEL[st]));
+  c.append(tags, el("p", "name", it.name));
+  if (it.maker) c.append(el("div", "maker", it.maker));
+
+  const pl = el("div", "places"); pl.append(el("span", "lbl", "買える場所候補"));
+  (it.places || []).forEach(p => pl.append(el("span", null, p)));
+  c.append(pl);
+
+  const d = diffOf(it);
+  const pr = el("div", "prices");
+  const box = (k, v, s, cls) => { const b = el("div", "pbox"); b.append(el("div", "k", k), el("div", "v" + (cls ? " " + cls : ""), v), el("div", "s", s || "")); return b; };
+  pr.append(
+    box("買取最高値", it.buy ? yen(it.buy.price) : "—", it.buy ? `${it.buy.shop}・${md(it.buy.date)}` : ""),
+    box("参考販売価格", it.ref ? yen(it.ref.price) : "不明", it.ref ? `${it.ref.shop}・${md(it.ref.date)}` : "未確認"),
+    box("差額", sgn(d), "現金・送料別", d == null ? "" : (d > 0 ? "pos" : "neg")),
+  );
+  c.append(pr);
+
+  const kUrl = it.asin ? `https://keepa.com/#!product/5-${it.asin}` : `https://keepa.com/#!search/5-${it.jan}`;
+  if (it.asin) {
+    const a = el("a", "graph"); a.href = kUrl; a.target = "_blank"; a.rel = "noopener";
+    const img = document.createElement("img");
+    img.loading = "lazy"; img.alt = "Keepa 価格グラフ（90日）";
+    img.src = `https://graph.keepa.com/pricehistory.png?asin=${encodeURIComponent(it.asin)}&domain=co.jp&range=90&amazon=1&new=1&used=0`;
+    img.addEventListener("error", () => a.replaceWith(Object.assign(el("a", "graph-fallback", "グラフを表示できなかった → Keepaで見る"), { href: kUrl, target: "_blank", rel: "noopener" })));
+    a.append(img); c.append(a);
+  } else {
+    c.append(Object.assign(el("a", "graph-fallback", "ASIN未登録 → KeepaでJAN検索"), { href: kUrl, target: "_blank", rel: "noopener" }));
+  }
+  c.append(Object.assign(el("a", "klink", "Keepaの商品ページを開く ↗"), { href: kUrl, target: "_blank", rel: "noopener" }));
+
+  if (it.memo) c.append(el("p", "memo", it.memo));
+  const ft = el("div", "foot");
+  ft.append(el("span", null, `追加 ${md(it.added)}`), el("span", null, `JAN ${it.jan}${it.asin ? " / " + it.asin : ""}`));
+  c.append(ft);
+
+  const sb = el("div", "status");
+  ["f", "b", "n"].forEach(k => {
+    const b = el("button", k + (st === k ? " on" : ""), LABEL[k]);
+    b.disabled = !!shared;
+    b.addEventListener("click", () => {
+      if (shared) return;
+      if (status[it.jan] === k) delete status[it.jan]; else status[it.jan] = k;
+      save(); render();
+    });
+    sb.append(b);
+  });
+  c.append(sb);
+  return c;
+}
+
+function render() {
+  const g = $("genre").value, sort = $("sort").value, hide = $("hideDone").checked;
+  let rows = ITEMS.filter(i => store === "全て" || (i.places || []).includes(store))
+                  .filter(i => !g || i.genre === g);
+  const base = rows.length;
+  if (hide) rows = rows.filter(i => !active()[i.jan]);
+  rows.sort(sort === "diff"
+    ? (a, b) => { const x = diffOf(a), y = diffOf(b); if (x == null) return 1; if (y == null) return -1; return y - x; }
+    : (a, b) => (b.added || "").localeCompare(a.added || "") || a.name.localeCompare(b.name, "ja"));
+  const done = ITEMS.filter(i => active()[i.jan]).length;
+  $("count").innerHTML = "";
+  $("count").append(el("b", null, `${store} ${rows.length}件`), document.createTextNode(`を表示中${hide && base !== rows.length ? `（チェック済み${base - rows.length}件を非表示）` : ""}　チェック ${done}/${ITEMS.length}`));
+  $("list").replaceChildren(...(rows.length ? rows.map(card) : [el("div", "empty", "この条件の商品はない")]));
+}
+
+// ---- 共有リンク ----
+function buildShareUrl() {
+  const p = new URLSearchParams();
+  const name = $("shareName").value.trim();
+  if (name) p.set("from", name);
+  p.set("at", new Date().toISOString().slice(0, 16));
+  p.set("s", Object.entries(status).filter(([j, v]) => LABEL[v]).map(([j, v]) => j + v).join("."));
+  return location.origin + location.pathname + "#" + p.toString();
+}
+function refreshShare() {
+  const url = buildShareUrl();
+  $("shareUrl").value = url;
+  $("lineBtn").href = "https://line.me/R/share?text=" + encodeURIComponent(`店舗仕入れ候補のチェック（${Object.keys(status).length}件）\n${url}`);
+}
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (!p.has("s")) { shared = null; $("banner").hidden = true; return; }
+  const st = {};
+  p.get("s").split(".").forEach(x => { const m = /^(\d{8,14})([fbn])$/.exec(x); if (m) st[m[1]] = m[2]; });
+  shared = { from: p.get("from") || "相手", at: p.get("at") || "", status: st };
+  $("bannerFrom").textContent = shared.from;
+  const cnt = k => Object.values(st).filter(v => v === k).length;
+  const d = new Date((shared.at || "") + ":00Z");
+  $("bannerSub").textContent = (isNaN(d) ? "" : d.toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) + " 時点・")
+    + `見つけた ${cnt("f")}／買った ${cnt("b")}／無かった ${cnt("n")}`;
+  $("banner").hidden = false; $("sharePanel").hidden = true;
+  window.scrollTo(0, 0);
+}
+function leaveShared() { history.replaceState(null, "", location.pathname + location.search); shared = null; $("banner").hidden = true; render(); }
+
+$("shareBtn").addEventListener("click", () => { if (shared) leaveShared(); $("sharePanel").hidden = !$("sharePanel").hidden; if (!$("sharePanel").hidden) refreshShare(); });
+try { $("shareName").value = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
+$("shareName").addEventListener("input", () => { try { localStorage.setItem(NAME_KEY, $("shareName").value.trim()); } catch (e) {} refreshShare(); });
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("shareUrl").value); } catch (e) { $("shareUrl").select(); document.execCommand("copy"); }
+  $("copyBtn").textContent = "コピーした！"; setTimeout(() => ($("copyBtn").textContent = "コピー"), 1500);
+});
+$("backBtn").addEventListener("click", leaveShared);
+$("mergeBtn").addEventListener("click", () => { if (!shared) return; Object.assign(status, shared.status); save(); leaveShared(); });
+window.addEventListener("hashchange", () => { readHash(); render(); });
+["genre", "sort", "hideDone"].forEach(id => $(id).addEventListener("change", render));
+
+{ const c = document.querySelector("nav a.cur"); if (c) c.parentElement.scrollLeft = c.offsetLeft - 8; }
+fetch(DATA_URL, { cache: "no-cache" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => {
+    ITEMS = (d.items || []).filter(i => i && i.name && i.jan);
+    $("meta").textContent = `${ITEMS.length}件・データ更新 ${md(d.updated)}`;
+    buildFilters(); readHash(); render();
+  })
+  .catch(e => { $("meta").textContent = ""; $("list").replaceChildren(el("div", "err", "商品データを読み込めなかった（" + e.message + "）")); });
+</script>
+</body>
+</html>
