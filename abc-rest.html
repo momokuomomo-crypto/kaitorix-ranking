@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>買取マッチング：ランキング残り分＋新規入り 40件 ABC判定</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #fff; --text: #1d1d1f; --muted: #6b6b70; --line: #e4e4e0;
+    --accent: #0a7d4f; --head: #fafaf8; --neg: #b3261e;
+    --a: #0a7d4f; --a-bg: #e8f5ee; --b: #9a6700; --b-bg: #fdf4dc; --c: #6b6b70; --c-bg: #efefec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151517; --card: #1e1e21; --text: #ececee; --muted: #9a9aa2; --line: #2e2e33;
+      --accent: #3ccf8e; --head: #232327; --neg: #ff8a80;
+      --a: #3ccf8e; --a-bg: #1c2b24; --b: #e3b341; --b-bg: #2d2615; --c: #9a9aa2; --c-bg: #26262a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    font-size: 14px; line-height: 1.6; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; padding: 4px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; width: fit-content; max-width: 100%; }
+  nav a { padding: 6px 14px; border-radius: 7px; font-size: 14px; color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--text); background: var(--bg); }
+  nav a.cur { color: #fff; background: var(--accent); font-weight: 600; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .meta p { margin: 0; color: var(--muted); font-size: 12px; }
+  .cards { display: flex; gap: 10px; margin: 16px 0 8px; flex-wrap: wrap; }
+  .card { flex: 1 1 120px; display: flex; align-items: baseline; gap: 8px; padding: 12px 16px;
+    border-radius: 10px; text-decoration: none; color: inherit; border: 1px solid var(--line); background: var(--card); }
+  .card .g { font-weight: 700; font-size: 16px; width: 1.6em; height: 1.6em; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .card .n { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card .u { color: var(--muted); }
+  .ga .g { background: var(--a-bg); color: var(--a); }
+  .gb .g { background: var(--b-bg); color: var(--b); }
+  .gc .g { background: var(--c-bg); color: var(--c); }
+  section { margin-top: 28px; }
+  h2 { font-size: 16px; margin: 0 0 8px; padding-left: 10px; border-left: 4px solid var(--line); }
+  .grade-a h2 { border-color: var(--a); }
+  .grade-b h2 { border-color: var(--b); }
+  #c h2 { border-color: var(--c); }
+  .conclusion { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .conclusion h2 { border: none; padding: 0; }
+  .addendum { background: var(--b-bg); border-radius: 10px; padding: 14px 16px; }
+  .addendum h2 { border: none; padding: 0; }
+  ul { margin: 0; padding-left: 1.3em; }
+  li { margin: 2px 0; }
+  p { margin: 6px 0; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--head); font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.pos { color: var(--accent); font-weight: 600; }
+  td.neg { color: var(--neg); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable::after { content: " ↕"; opacity: .35; }
+  th.asc::after { content: " ↑"; opacity: 1; }
+  th.desc::after { content: " ↓"; opacity: 1; }
+  td.note { color: var(--muted); font-size: 12px; }
+  td.name a { color: inherit; text-decoration: none; }
+  td.name a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="./">差額ランキング TOP100</a><a href="abc.html">ABC判定 TOP100</a><a class="cur" href="abc-rest.html">ABC判定 残り＋新規入り</a></nav>
+  <h1>買取マッチング：ランキング残り分＋新規入り 40件 ABC判定</h1>
+  <div class="meta"><p>調査日: 2026-12-07（ランキング取得 20:51、買取価格 21:00〜21:20、販売価格 21:20〜21:40 JST）</p><p>対象: 20:51時点の差額ランキング（全160行・販売店違いの重複を含む）のうち、TOP100（18:15時点）になかった40商品</p><p>買取価格: 買取X 各商品ページの最高値（最終確認が3日以上前の価格は使っていない）</p><p>販売価格: ランキングの販売元と価格.com掲載の最安値を比べて安い方。Amazonは自動操作で開けないため価格.com掲載分で代替し、在庫は未確認</p></div>
+  <div class="cards"><a class="card ga" href="#a"><span class="g">A</span><span class="n">1</span><span class="u">件</span></a><a class="card gb" href="#b"><span class="g">B</span><span class="n">2</span><span class="u">件</span></a><a class="card gc" href="#c"><span class="g">C</span><span class="n">36</span><span class="u">件</span></a></div>
+  <section class=""><h2>判定基準</h2><ul><li>A：現金差額（最高買取 − 販売価格）がプラスで、想定送料（小物1,000円／中型1,500円／大型3,000円）を引いても残る。在庫と買取条件が未確認のうちは「A候補（未確定）」</li><li>B：現金だとマイナス（または送料で消える）だが、ポイントを入れるとプラス。ポイントは買取Xの予想還元値で、店のページの表示ポイントは未確認。予想還元は高めに出やすいので、ポイント込みで+500円未満は「実質トントン」としてCにした</li><li>C：それ以外</li><li>除外：大型TV（50インチ以上）・冷蔵庫級の大型家電は0件（43インチTV・除湿機・オーブンレンジは大型送料3,000円で計算）</li></ul></section>
+<section class="conclusion"><h2>結論</h2><ul><li><b>A候補：1件</b>（#4 Surface Laptop Studio 2）※買取価格が1社だけ突出しているので誤掲載の可能性が高い。未確定</li><li><b>B：2件</b>（#57 布団乾燥機、#70 iPhone 18 Pro バーガンディ）どちらもポイント込みで+1,000円前後と薄い</li><li><b>C：36件</b>（うち4件は現金ではプラスだが送料で消える）</li><li><b>判定保留：1件</b>（#160 BEYBLADE X UX-15。Amazonの販売価格が分からない）</li><li><b>「確実に儲かるもの」は今回も0件。</b> ランキングの差額はほとんどがポイント込みの数百円で、現金では全部マイナスか送料で消える</li></ul></section>
+<section class=""><h2>注意点（全体）</h2><ul><li>Amazon.co.jpはブラウザ拡張の安全制限で開けず、Amazonの価格・在庫は価格.com経由のみ。</li><li>楽天ポイントはアカウントごとの倍率（SPU・Super DEALなど）で変わる。B判定のポイントは買取Xの予想値で、自分の画面では違うことがある。</li><li>買取価格は日々変わるので、買う直前にもう一度確認が必要。</li><li>買取店が1社だけ、または1社だけが突出して高い商品（#4・#52・#125・#128・#141・#158）は、その1社の価格が実際に通るか要確認。</li></ul></section>
+<section class="grade-a" id="a"><h2>A判定（1件・未確定の候補）</h2><div class="table-wrap"><table><thead><tr><th class="num">#</th><th class="">商品</th><th class="num">JAN</th><th class="num">最高買取</th><th class="num">販売価格</th><th class="">販売店</th><th class="">ポイント</th><th class="num">現金差額</th><th class="num">送料後</th><th class="">備考</th></tr></thead><tbody><tr><td class="num">4</td><td class="">Microsoft Surface Laptop Studio 2 EP2-19211 [プラチナ]</td><td class="num">4549576252346</td><td class="num">553,200</td><td class="num">528,000</td><td class="">jetdream（楽天・価格.com掲載）</td><td class="">未確認</td><td class="num pos">+25,200</td><td class="num pos">+23,700</td><td class="">買取は3社だけで、携帯空間の553,200が突出（2番手アバウテック267,000）。買取価格の誤掲載の可能性あり。jetdreamの在庫未確認</td></tr></tbody></table></div></section>
+<section class="grade-b" id="b"><h2>B判定（2件）</h2><div class="table-wrap"><table><thead><tr><th class="num">#</th><th class="">商品</th><th class="num">JAN</th><th class="num">最高買取</th><th class="num">販売価格</th><th class="">販売店</th><th class="num">ポイント（予想）</th><th class="num">現金差額</th><th class="num">ポイント込差額</th><th class="">備考</th></tr></thead><tbody><tr><td class="num">57</td><td class="">三菱電機 布団乾燥機 ぽかサラPlus AD-PS70BB</td><td class="num">4902901958588</td><td class="num">15,000</td><td class="num">15,528</td><td class="">ECJOY!楽天市場店</td><td class="num">1,551</td><td class="num neg">-528</td><td class="num pos">+1,023</td><td class="">中型送料1,500円を引くとポイント込みでも−477円。楽天の倍率次第</td></tr><tr><td class="num">70</td><td class="">iPhone 18 Pro 256GB バーガンディ MJR74J/A SIMフリー</td><td class="num">4549995734164</td><td class="num">213,000</td><td class="num">230,790</td><td class="">ヨドバシ</td><td class="num">18,462</td><td class="num neg">-17,790</td><td class="num pos">+672</td><td class="">ポイントはヨドバシ8%想定の予想値。Apple製品はポイント率が低いことがあり要確認。価格.com最安はディーライズ230,040円（ポイントなし）</td></tr></tbody></table></div></section>
+<section class=""><h2>現金差額はプラスだが送料で消えるもの（C扱い）</h2><div class="table-wrap"><table><thead><tr><th class="num">#</th><th class="">商品</th><th class="num">最高買取</th><th class="num">販売価格</th><th class="num">現金差額</th><th class="">理由</th></tr></thead><tbody><tr><td class="num">74</td><td class="">AQUOS XLED 4T-C43GP2 [43インチ]</td><td class="num">103,000</td><td class="num">99,980</td><td class="num pos">+3,020</td><td class="">43インチは大型送料3,000円で残り+20円。買取は2社だけ</td></tr><tr><td class="num">125</td><td class="">MIZUNO ゴルフボール RB TOUR X 1ダース ホワイト</td><td class="num">1,200</td><td class="num">1,180</td><td class="num pos">+20</td><td class="">小物送料1,000円で消える。入数違いの可能性あり</td></tr><tr><td class="num">128</td><td class="">BEYBLADE X BX-54 ブースター ジークスペリオン 0-70LP</td><td class="num">1,600</td><td class="num">1,580</td><td class="num pos">+20</td><td class="">小物送料1,000円で消える。買取は1社だけ</td></tr><tr><td class="num">159</td><td class="">BEYBLADE X CX-20 カスタマイズセットC</td><td class="num">6,500</td><td class="num">6,280</td><td class="num pos">+220</td><td class="">でじたみん Yahoo!店の価格で+220円、送料で消える。Amazonが定価6,600円なら−100円</td></tr></tbody></table></div></section>
+<section class=""><h2>判定保留（1件）</h2><div class="table-wrap"><table><thead><tr><th class="num">#</th><th class="">商品</th><th class="num">最高買取</th><th class="">理由</th></tr></thead><tbody><tr><td class="num">160</td><td class="">BEYBLADE X UX-15 シャークスケイルデッキセット</td><td class="num">7,000</td><td class="">Amazonが17:15に入荷を検知。Amazonの販売価格と定価を確認できず（価格.comの最安は転売価格の15,462円）。TOMIYA富屋の8,200円は73日前なので使っていない。買う前に自分のブラウザでAmazonの価格と在庫を確認する必要あり</td></tr></tbody></table></div></section>
+<section id="c"><h2>C判定（上記以外の全件・抜粋ではなく全数）</h2><p class="sub">32件。列見出しで並べ替えできる。「ランキング差額」は買取Xのポイント込み差額、「現金差額」は今回の調査結果。</p><div class="table-wrap"><table id="ctable"><thead><tr><th class="num sortable" data-key="rank">#</th><th class="sortable" data-key="name">商品</th><th class="num sortable" data-key="rdiff">ランキング差額</th><th class="num sortable" data-key="cash">現金差額</th><th>備考</th></tr></thead><tbody id="cbody"></tbody></table></div><p>（括弧内は現金差額）</p></section>
+<section class=""><h2>現金差額が惜しかったもの（−500円以内）</h2><ul><li>#143 FUJIFILM instax WIDE フィルム 1パック(10枚入)：-50（買取 1,550 買取一丁目／販売 1,600 テンクール（価格.com））</li><li>#131 SEGA 龍が如く0 誓いの場所 Directors Cut [Switch 2]：-204（買取 3,300 買取ルデヤ／販売 3,504 楽天ブックス）</li><li>#129 牧場物語 レッツ！風のグランドバザール Nintendo Switch 2 Edition：-268（買取 4,000 買取商店／販売 4,268 楽天ブックス）</li><li>#126 任天堂 Nintendo Switch 2 Proコントローラー BEE-A-FSSKA：-300（買取 8,800 買取エノキング/PANDA買取／販売 9,100 エルエルハット（価格.com））</li><li>#123 Nintendo Switch Joy-Con (L)/(R) パステルパープル/パステルグリーン：-319（買取 7,500 買取TOJO／販売 7,819 Amazon.co.jp（価格.com））</li><li>#155 FUJIFILM 写ルンです シンプルエース 27枚撮り 2025年モデル：-380（買取 2,610 SY買取センター／販売 2,990 ヨドバシ）</li><li>#127 Dyson Corrale HS07 BCBN [コッパー/ブライトニッケル]：-444（買取 20,000 ドラゴンモバイル／販売 20,444 ディーライズQoo10店）</li><li>#130 ゼルダの伝説 ブレス オブ ザ ワイルド Nintendo Switch 2 Edition：-481（買取 7,000 モバイル一番／販売 7,481 Amazon.co.jp（価格.com））</li></ul></section>
+</div>
+<script>
+const C = [{"rank": 16, "name": "SONY PS5 DualSense GTA VI リミテッド ホワイト CFI-ZCT2JZI", "cash": -1880, "rdiff": null, "note": "Amazon価格は未確認", "group": "残り74件"}, {"rank": 52, "name": "GARMIN CIRQA Smart Band S-M Black", "cash": -800, "rdiff": null, "note": "買取は2社だけで買取ソムリエが突出（2番手は森森13,900）", "group": "残り74件"}, {"rank": 104, "name": "バンダイ Tamagotchi Paradise White Glacier", "cash": -624, "rdiff": null, "note": "", "group": "残り74件"}, {"rank": 110, "name": "FUJIFILM instax mini 13 チェキ [キャンディーピンク]", "cash": -1300, "rdiff": 273, "note": "", "group": "残り74件"}, {"rank": 123, "name": "Nintendo Switch Joy-Con (L)/(R) パステルパープル/パステルグリーン", "cash": -319, "rdiff": null, "note": "", "group": "残り74件"}, {"rank": 124, "name": "Takara Tomy Pokemon 30th Welcome Back! Pikachu 1/1", "cash": -680, "rdiff": 190, "note": "", "group": "残り74件"}, {"rank": 126, "name": "任天堂 Nintendo Switch 2 Proコントローラー BEE-A-FSSKA", "cash": -300, "rdiff": 170, "note": "", "group": "残り74件"}, {"rank": 127, "name": "Dyson Corrale HS07 BCBN [コッパー/ブライトニッケル]", "cash": -444, "rdiff": 169, "note": "", "group": "残り74件"}, {"rank": 129, "name": "牧場物語 レッツ！風のグランドバザール Nintendo Switch 2 Edition", "cash": -268, "rdiff": 150, "note": "ドラゴンモバイル4,500円は3日前の価格なので使っていない", "group": "残り74件"}, {"rank": 130, "name": "ゼルダの伝説 ブレス オブ ザ ワイルド Nintendo Switch 2 Edition", "cash": -481, "rdiff": 138, "note": "", "group": "残り74件"}, {"rank": 131, "name": "SEGA 龍が如く0 誓いの場所 Directors Cut [Switch 2]", "cash": -204, "rdiff": 137, "note": "", "group": "残り74件"}, {"rank": 132, "name": "Dyson 掃除機 V8 Cyclone SV55 FF BK2", "cash": -5779, "rdiff": 123, "note": "", "group": "残り74件"}, {"rank": 134, "name": "タカラトミー ぷにるんず ぷにすたる ぷれみあむ", "cash": -612, "rdiff": 120, "note": "", "group": "残り74件"}, {"rank": 136, "name": "東芝 電子レンジ 石窯ドーム ER-D100A(H)", "cash": -10500, "rdiff": 110, "note": "", "group": "残り74件"}, {"rank": 137, "name": "Nintendo ドンキーコング バナンザ [Switch 2]", "cash": -900, "rdiff": null, "note": "Amazon価格は未確認", "group": "残り74件"}, {"rank": 140, "name": "SHARP 除湿機 CV-U190-W", "cash": -1598, "rdiff": 88, "note": "", "group": "残り74件"}, {"rank": 141, "name": "GoPro HERO9 BLACK 限定バンドル CHDRB-901-FW", "cash": -1190, "rdiff": 87, "note": "買取は1社だけ", "group": "残り74件"}, {"rank": 142, "name": "ゼルダの伝説 ティアーズ オブ ザ キングダム Nintendo Switch 2 Edition", "cash": -535, "rdiff": 72, "note": "", "group": "残り74件"}, {"rank": 143, "name": "FUJIFILM instax WIDE フィルム 1パック(10枚入)", "cash": -50, "rdiff": 71, "note": "", "group": "残り74件"}, {"rank": 144, "name": "任天堂 リングフィット アドベンチャー HAC-R-AL3PA", "cash": -600, "rdiff": 55, "note": "", "group": "残り74件"}, {"rank": 145, "name": "Kindle Colorsoft シグニチャーエディション 16GB (2025年)", "cash": -1880, "rdiff": 51, "note": "価格.comに掲載なし", "group": "残り74件"}, {"rank": 146, "name": "XGIMI プロジェクタ Nova Cloud Ash", "cash": -910, "rdiff": 46, "note": "", "group": "残り74件"}, {"rank": 147, "name": "Apple Watch Series 12 GPS 42mm スペースグレイ/ネイビー M/L MJE94X/A", "cash": -16540, "rdiff": null, "note": "Amazon価格は未確認。価格.comは掲載5件のみ", "group": "残り74件"}, {"rank": 148, "name": "SHARP 除菌脱臭機 DY-S01", "cash": -964, "rdiff": null, "note": "", "group": "残り74件"}, {"rank": 150, "name": "Panasonic ベビーモニター KX-HC750-W", "cash": -4918, "rdiff": null, "note": "Amazonは26,000円", "group": "残り74件"}, {"rank": 151, "name": "任天堂 リズム天国 ミラクルスターズ [Switch]", "cash": -581, "rdiff": 20, "note": "", "group": "残り74件"}, {"rank": 152, "name": "Apple Pencil Pro MX2D3ZA/A", "cash": -800, "rdiff": null, "note": "", "group": "残り74件"}, {"rank": 153, "name": "東芝 圧力IHジャー炊飯器 RC-6PXV-W", "cash": -4670, "rdiff": 19, "note": "", "group": "残り74件"}, {"rank": 154, "name": "audio-technica ATH-GL3 WH", "cash": -896, "rdiff": 18, "note": "", "group": "残り74件"}, {"rank": 155, "name": "FUJIFILM 写ルンです シンプルエース 27枚撮り 2025年モデル", "cash": -380, "rdiff": 8, "note": "", "group": "残り74件"}, {"rank": 156, "name": "SONY INZONE H5 WH-G500 [ブラック]", "cash": -2650, "rdiff": null, "note": "", "group": "残り74件"}, {"rank": 158, "name": "SF-DB151 [ホワイト]", "cash": -1040, "rdiff": 5, "note": "買取は1社だけ", "group": "残り74件"}];
+const yen = n => (n == null ? "—" : (n > 0 ? "+" : "") + n.toLocaleString("ja-JP"));
+let key = "rank", dir = 1;
+function render() {
+  const rows = [...C].sort((a, b) => {
+    const x = a[key], y = b[key];
+    if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === "number" ? x - y : x.localeCompare(y, "ja")) * dir || a.rank - b.rank;
+  });
+  document.getElementById("cbody").replaceChildren(...rows.map(r => {
+    const tr = document.createElement("tr");
+    const td = (t, c) => { const e = document.createElement("td"); e.className = c || ""; e.textContent = t; return e; };
+    const n = document.createElement("td"); n.className = "name";
+    const a = document.createElement("a");
+    a.href = "https://www.google.com/search?q=" + encodeURIComponent(r.name);
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = r.name || "（ランキングに該当なし）";
+    n.appendChild(a);
+    tr.append(td(r.rank, "num"), n, td(yen(r.rdiff), "num pos"), td(yen(r.cash), "num " + (r.cash < 0 ? "neg" : "pos")), td(r.note, "note"));
+    return tr;
+  }));
+}
+document.querySelectorAll("#ctable th.sortable").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.key;
+  if (k === key) dir = -dir; else { key = k; dir = (k === "cash" || k === "rdiff") ? -1 : 1; }
+  document.querySelectorAll("#ctable th.sortable").forEach(h => h.classList.remove("asc", "desc"));
+  th.classList.add(dir === 1 ? "asc" : "desc");
+  render();
+}));
+document.querySelector('#ctable th[data-key="rank"]').classList.add("asc");
+render();
+</script>
+</body>
+</html>

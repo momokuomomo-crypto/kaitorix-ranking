@@ -108,7 +108,15 @@ def grade_counts(md):
     return counts
 
 
-def build(md, ranking_rows):
+NAV = [('./', '差額ランキング TOP100'), ('abc.html', 'ABC判定 TOP100'), ('abc-rest.html', 'ABC判定 残り＋新規入り')]
+
+
+def nav_html(cur):
+    return "<nav>" + "".join(
+        f'<a{" class=\"cur\"" if h == cur else ""} href="{h}">{l}</a>' for h, l in NAV) + "</nav>"
+
+
+def build(md, ranking_rows, cur="abc.html"):
     title, meta, sections = parse_sections(md)
     by_rank = {r["rank"]: r for r in ranking_rows}
     counts = grade_counts(md)
@@ -161,6 +169,7 @@ def build(md, ranking_rows):
     page_body = page_body.replace('<section class="grade-b">', '<section class="grade-b" id="b">', 1)
 
     return (TEMPLATE
+            .replace("__NAV__", nav_html(cur))
             .replace("__TITLE__", esc(title or "ABC判定"))
             .replace("__META__", "".join(f"<p>{inline(m)}</p>" for m in meta))
             .replace("__CARDS__", cards)
@@ -241,7 +250,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <nav><a href="./">← 差額ランキング TOP100</a><a class="cur" href="abc.html">ABC判定</a></nav>
+  __NAV__
   <h1>__TITLE__</h1>
   <div class="meta">__META__</div>
   <div class="cards">__CARDS__</div>
@@ -291,7 +300,7 @@ def main():
     ap.add_argument("-o", "--out", default="abc.html")
     args = ap.parse_args()
     _, rows = parse_ranking(Path(args.ranking_md).read_text(encoding="utf-8"))
-    out = build(Path(args.abc_md).read_text(encoding="utf-8"), rows)
+    out = build(Path(args.abc_md).read_text(encoding="utf-8"), rows, cur=Path(args.out).name)
     Path(args.out).write_text(out, encoding="utf-8")
     print(f"{args.out} を作成")
 

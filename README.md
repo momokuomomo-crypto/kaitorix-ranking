@@ -7,6 +7,9 @@
 ABC判定ページ: https://momokuomomo-crypto.github.io/kaitorix-ranking/abc.html
 （現金差額で再判定したまとめ。`python3 build_abc.py final-100-abc-YYYYMMDD.md ranking-100-YYYYMMDD.md` で作り直せる）
 
+ABC判定（ランキング残り分＋新規入り）: https://momokuomomo-crypto.github.io/kaitorix-ranking/abc-rest.html
+（`python3 build_abc.py final-rest-abc-20261207.md ranking-rest-20261207.md -o abc-rest.html`）
+
 ## 更新のしかた
 
 ```
