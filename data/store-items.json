@@ -451,6 +451,681 @@
    },
    "memo": "Amazonは9,580円",
    "added": "2026-12-07"
+  },
+  {
+   "name": "PS5 DualSense GTA VI リミテッドエディション ブラック CFI-ZCT2JZH",
+   "jan": "4948872417525",
+   "asin": "B0HJ79NY28",
+   "genre": "ゲーム周辺機器",
+   "maker": "SONY",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 16100,
+    "shop": "ハチ買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 12480,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "Amazonが12,480円で販売中（12/7 23時台のKeepa）。買取の16,100円は5時間前の価格なので要再確認。TOP100ランキング#11",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "Kindle Paperwhite 16GB ブラック（2024年発売）",
+   "jan": "0840268942847",
+   "asin": "B0CFPL6CFY",
+   "genre": "家電・その他",
+   "maker": "Amazon",
+   "places": [
+    "家電量販店"
+   ],
+   "buy": {
+    "price": 23400,
+    "shop": "PANDA買取",
+    "date": "2026-12-07"
+   },
+   "ref": null,
+   "memo": "Amazonは現在価格なし（在庫切れの可能性）。TOP100 #15",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "PS5 デジタル・エディション CFI-2200B02S ミッドナイト ブラック",
+   "jan": "4948872418249",
+   "asin": "B0HN71N1KR",
+   "genre": "ゲーム機",
+   "maker": "SONY",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 54000,
+    "shop": "買取BASE",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 65800,
+    "shop": "Amazon新品最安（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "通販は転売価格。店頭で定価売りなら差が縮む。TOP100 #29",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "PS5 デジタル・エディション CFI-2200B01（825GB）",
+   "jan": "4948872417419",
+   "asin": "B0FX2GKFP8",
+   "genre": "ゲーム機",
+   "maker": "SONY",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 53800,
+    "shop": "買取エノキング",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 55000,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #33",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "instax mini Evo 2 BLACK",
+   "jan": "4547410578904",
+   "asin": "B0HQZQRYKY",
+   "genre": "カメラ・フィルム",
+   "maker": "FUJIFILM",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 38000,
+    "shop": "森森買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 42900,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #42",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "Nintendo Switch 2 モンスターハンターワイルズ セット BEE-S-KB6PF",
+   "jan": "4902370555103",
+   "asin": "B0HJCK5J5D",
+   "genre": "ゲーム機",
+   "maker": "任天堂",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 55600,
+    "shop": "買取一丁目",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 67979,
+    "shop": "Amazon新品最安（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "通販は転売価格。TOP100 #50",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "SONY LinkBuds Open WF-L910 ブラック",
+   "jan": "4548736156470",
+   "asin": "B0DHZYMCH8",
+   "genre": "オーディオ",
+   "maker": "SONY",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 5000,
+    "shop": "買取一丁目",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 4500,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "Amazonが4,500円・買取も5,000円と大きく下がっている。商品違い（ケースカバー等）でないか要確認。TOP100 #59",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "SONY LinkBuds Open WF-L910 ホワイト",
+   "jan": "4548736156524",
+   "asin": "B0DHZXV835",
+   "genre": "オーディオ",
+   "maker": "SONY",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 5000,
+    "shop": "買取一丁目",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 4500,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "ブラックと同じく要確認。TOP100 #60",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "Nintendo Switch 2 日本語・国内専用 BEE-S-KB6CA",
+   "jan": "4902370553024",
+   "asin": "B0DX1BC3R8",
+   "genre": "ゲーム機",
+   "maker": "任天堂",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 55000,
+    "shop": "買取コレクターズ",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 60290,
+    "shop": "Amazon新品最安（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "通販は転売価格。店頭で定価売りを見つけたら要チェック。TOP100 #61",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "instax mini 13 チェキ クレイホワイト",
+   "jan": "4547410564662",
+   "asin": "B0G5P496HD",
+   "genre": "カメラ・フィルム",
+   "maker": "FUJIFILM",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 10800,
+    "shop": "森森買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 12100,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #68",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "instax mini 13 チェキ ドリーミーパープル",
+   "jan": "4547410564679",
+   "asin": "B0GX8LRWXH",
+   "genre": "カメラ・フィルム",
+   "maker": "FUJIFILM",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 10800,
+    "shop": "森森買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 12100,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #69",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "instax mini 13 チェキ フロストブルー",
+   "jan": "4547410564631",
+   "asin": "B0GX8TZ1P8",
+   "genre": "カメラ・フィルム",
+   "maker": "FUJIFILM",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 10800,
+    "shop": "森森買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 12100,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #70",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "instax mini 13 チェキ ラグーングリーン",
+   "jan": "4547410564655",
+   "asin": "B0GX872LTP",
+   "genre": "カメラ・フィルム",
+   "maker": "FUJIFILM",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 10800,
+    "shop": "ハチ買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 12100,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "買取は5時間前の価格。TOP100 #73",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "ファイアーエムブレム 万紫千紅［Switch 2］",
+   "jan": "4902370554472",
+   "asin": "B0H4Q27MR8",
+   "genre": "ゲームソフト",
+   "maker": "任天堂",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 8000,
+    "shop": "PANDA買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 8618,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "予約・未発売。TOP100 #71",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "instax WIDE 400 チェキ グリーン",
+   "jan": "4547410529975",
+   "asin": "B0D7Z4541Q",
+   "genre": "カメラ・フィルム",
+   "maker": "FUJIFILM",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 20200,
+    "shop": "森森買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 22000,
+    "shop": "Amazon新品最安（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #74",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "ドラゴンボールスーパーカードゲーム フュージョンワールド BRIGHTNESS OF HOPE［FB11］BOX",
+   "jan": "4582770066562",
+   "asin": "B0GXHSMCXF",
+   "genre": "トレカ",
+   "maker": "バンダイ",
+   "places": [
+    "おもちゃ屋",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 5800,
+    "shop": "買取マッチョ",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 6747,
+    "shop": "Amazon新品最安（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #75",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "instax mini Evo チェキ ジェントルローズ",
+   "jan": "4547410564334",
+   "asin": "B0FXWV55RV",
+   "genre": "カメラ・フィルム",
+   "maker": "FUJIFILM",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 29000,
+    "shop": "森森買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 31324,
+    "shop": "Amazon新品最安（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #76",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "ゼノブレイドクロス ディフィニティブエディション［Switch］",
+   "jan": "4902370552935",
+   "asin": "B0DLG15Q9K",
+   "genre": "ゲームソフト",
+   "maker": "任天堂",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 4800,
+    "shop": "買取一丁目",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 5030,
+    "shop": "Amazon新品最安（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "−230円で惜しい。TOP100 #78",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "Apple AirPods Pro 第3世代 MFHP4J/A",
+   "jan": "4549995635232",
+   "asin": "B0FQFQDN6K",
+   "genre": "オーディオ",
+   "maker": "Apple",
+   "places": [
+    "家電量販店"
+   ],
+   "buy": {
+    "price": 32700,
+    "shop": "買取エノキング",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 34580,
+    "shop": "駿河屋（価格.com）",
+    "date": "2026-12-07"
+   },
+   "memo": "Amazonは現在価格なし。買取は3時間前の価格。TOP100 #79",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "Nintendo Switch 2 ゼルダの伝説 40周年 アニバーサリーエディション BEE-S-KL6CC",
+   "jan": "4902370554595",
+   "asin": "B0HJ8CF1QZ",
+   "genre": "ゲーム機",
+   "maker": "任天堂",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 56800,
+    "shop": "買取BASE",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 62979,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #84",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "マリオカート ワールド［Switch 2］",
+   "jan": "4902370553260",
+   "asin": "B0F54D861F",
+   "genre": "ゲームソフト",
+   "maker": "任天堂",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 7800,
+    "shop": "買取商店",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 8555,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #86",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "Xbox Elite ワイヤレス コントローラー シリーズ 2 FST-00009",
+   "jan": "4549576126906",
+   "asin": "B07V8VMY9Q",
+   "genre": "ゲーム周辺機器",
+   "maker": "Microsoft",
+   "places": [
+    "家電量販店",
+    "ゲーム店"
+   ],
+   "buy": {
+    "price": 20000,
+    "shop": "森森買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 24000,
+    "shop": "Amazon新品最安（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #92",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "Nintendo Switch ネオンブルー・ネオンレッド HAD-S-KABAH",
+   "jan": "4902370550733",
+   "asin": "B0BM46DFH1",
+   "genre": "ゲーム機",
+   "maker": "任天堂",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 43800,
+    "shop": "買取BASE",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 47970,
+    "shop": "Amazon新品最安（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #93",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "instax SQUARE 2 チェキ ミスティホワイト",
+   "jan": "4547410581881",
+   "asin": "B0HQYG633N",
+   "genre": "カメラ・フィルム",
+   "maker": "FUJIFILM",
+   "places": [
+    "家電量販店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 15000,
+    "shop": "森森買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 17400,
+    "shop": "ECカレント（Yahoo!）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #96",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "Amazon Echo Dot Max（2025年発売）グラファイト",
+   "jan": "0840414666054",
+   "asin": "B0DKLWZY2Z",
+   "genre": "家電・その他",
+   "maker": "Amazon",
+   "places": [
+    "家電量販店"
+   ],
+   "buy": {
+    "price": 8300,
+    "shop": "買取一丁目",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 8980,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #97",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "instax mini フィルム JP1（10枚入）",
+   "jan": "4547410377224",
+   "asin": null,
+   "genre": "カメラ・フィルム",
+   "maker": "FUJIFILM",
+   "places": [
+    "家電量販店",
+    "ドンキ",
+    "ドラスト"
+   ],
+   "buy": {
+    "price": 1160,
+    "shop": "買取wiki",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 1203,
+    "shop": "プロキュアエース（価格.com）",
+    "date": "2026-12-07"
+   },
+   "memo": "−43円でかなり惜しい。ASINはKeepaで1件に絞れなかった。TOP100 #98",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "ゼルダの伝説 時のオカリナ［Switch 2］",
+   "jan": "4902370554922",
+   "asin": "B0HJ888PK1",
+   "genre": "ゲームソフト",
+   "maker": "任天堂",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 7010,
+    "shop": "PANDA買取",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 7755,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #99",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "Joy-Con (L)/(R) ブルー/ネオンイエロー HAC-A-JAPAA",
+   "jan": "4902370544060",
+   "asin": "B07VCHKRVC",
+   "genre": "ゲーム周辺機器",
+   "maker": "任天堂",
+   "places": [
+    "家電量販店",
+    "ゲーム店",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 7500,
+    "shop": "買取TOJO",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 7819,
+    "shop": "Amazon（Keepa）",
+    "date": "2026-12-07"
+   },
+   "memo": "TOP100 #100",
+   "added": "2026-12-07"
+  },
+  {
+   "name": "SALONIA EMSリフトブラシ SAL22206SL",
+   "jan": "4582521683680",
+   "asin": null,
+   "genre": "美容",
+   "maker": "SALONIA",
+   "places": [
+    "家電量販店",
+    "ドラスト",
+    "ドンキ"
+   ],
+   "buy": {
+    "price": 13500,
+    "shop": "買取商店",
+    "date": "2026-12-07"
+   },
+   "ref": {
+    "price": 15120,
+    "shop": "ヨドバシ（12/7 20:51のランキング）",
+    "date": "2026-12-07"
+   },
+   "memo": "ASINはKeepaで1件に絞れなかった。TOP100 #81",
+   "added": "2026-12-07"
   }
  ]
 }

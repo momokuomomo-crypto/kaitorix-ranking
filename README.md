@@ -16,7 +16,7 @@ ABC判定（ランキング残り分＋新規入り）: https://momokuomomo-cryp
 ## 更新のしかた
 
 ```
-python3 build.py ranking-YYYYMMDD.md
+python3 build.py ranking-YYYYMMDD.md --jan jan-100-YYYYMMDD.tsv  # JAN表は任意
 git add . && git commit -m "ランキング更新" && git push
 ```
 

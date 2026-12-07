@@ -30,6 +30,7 @@
   h1 { font-size: 19px; margin: 4px 0 2px; }
   .meta { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
   .sticky { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 6px 0 8px; }
+  .search { width: 100%; font: inherit; font-size: 16px; padding: 9px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
   .chip { flex: 0 0 auto; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px;
     background: var(--card); color: var(--text); font-size: 14px; cursor: pointer; }
@@ -116,6 +117,7 @@
   </div>
 
   <div class="sticky">
+    <input type="search" id="q" class="search" placeholder="商品名・JAN・メーカーで検索" autocomplete="off" enterkeyhint="search">
     <div class="chips" id="storeChips"></div>
     <div class="row">
       <select id="genre" aria-label="ジャンル"></select>
@@ -148,6 +150,7 @@ const LABEL = { f: "見つけた", b: "買った", n: "無かった" };
 const yen = n => (n == null ? "—" : n.toLocaleString("ja-JP"));
 const sgn = n => (n == null ? "—" : (n > 0 ? "+" : "") + n.toLocaleString("ja-JP"));
 const $ = id => document.getElementById(id);
+const norm = s => (s || "").normalize("NFKC").toLowerCase().replace(/[\s\u3000]+/g, " ").trim();
 
 let ITEMS = [], status = {}, shared = null, store = "全て";
 try { status = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { status = {}; }
@@ -236,8 +239,10 @@ function card(it) {
 
 function render() {
   const g = $("genre").value, sort = $("sort").value, hide = $("hideDone").checked;
+  const terms = norm($("q").value).split(" ").filter(Boolean);
   let rows = ITEMS.filter(i => store === "全て" || (i.places || []).includes(store))
-                  .filter(i => !g || i.genre === g);
+                  .filter(i => !g || i.genre === g)
+                  .filter(i => { if (!terms.length) return true; const h = norm([i.name, i.jan, i.asin, i.maker, i.genre, i.memo, (i.places || []).join(" ")].join(" ")); return terms.every(t => h.includes(t)); });
   const base = rows.length;
   if (hide) rows = rows.filter(i => !active()[i.jan]);
   rows.sort(sort === "diff"
@@ -245,7 +250,7 @@ function render() {
     : (a, b) => (b.added || "").localeCompare(a.added || "") || a.name.localeCompare(b.name, "ja"));
   const done = ITEMS.filter(i => active()[i.jan]).length;
   $("count").innerHTML = "";
-  $("count").append(el("b", null, `${store} ${rows.length}件`), document.createTextNode(`を表示中${hide && base !== rows.length ? `（チェック済み${base - rows.length}件を非表示）` : ""}　チェック ${done}/${ITEMS.length}`));
+  $("count").append(el("b", null, `${store}${terms.length ? "・「" + $("q").value.trim() + "」" : ""} ${rows.length}件`), document.createTextNode(`を表示中${hide && base !== rows.length ? `（チェック済み${base - rows.length}件を非表示）` : ""}　チェック ${done}/${ITEMS.length}`));
   $("list").replaceChildren(...(rows.length ? rows.map(card) : [el("div", "empty", "この条件の商品はない")]));
 }
 
@@ -290,6 +295,7 @@ $("backBtn").addEventListener("click", leaveShared);
 $("mergeBtn").addEventListener("click", () => { if (!shared) return; Object.assign(status, shared.status); save(); leaveShared(); });
 window.addEventListener("hashchange", () => { readHash(); render(); });
 ["genre", "sort", "hideDone"].forEach(id => $(id).addEventListener("change", render));
+$("q").addEventListener("input", render);
 
 { const c = document.querySelector("nav a.cur"); if (c) c.parentElement.scrollLeft = c.offsetLeft - 8; }
 fetch(DATA_URL, { cache: "no-cache" })

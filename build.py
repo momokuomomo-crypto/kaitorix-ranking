@@ -107,7 +107,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   .count { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
   .count b { color: var(--accent); }
   .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; min-width: 760px; }
+  table { border-collapse: collapse; width: 100%; min-width: 880px; }
+  td.jan { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); white-space: nowrap; user-select: all; }
   th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   th { background: var(--head); font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; user-select: none; }
   th.sortable { cursor: pointer; }
@@ -175,7 +176,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <div class="toolbar">
-    <input type="search" id="q" placeholder="商品名・買取店・販売元で絞り込み">
+    <input type="search" id="q" placeholder="商品名・JAN・買取店・販売元で絞り込み">
     <label><input type="checkbox" id="hideChecked"> チェック済みを隠す</label>
     <span class="count" id="count"></span>
     <button id="shareBtn" class="primary" title="自分のチェック状態を送るためのリンクを作る">共有リンク</button>
@@ -192,6 +193,7 @@ TEMPLATE = r"""<!DOCTYPE html>
           <th class="chk">✓</th>
           <th class="num sortable" data-key="rank">#</th>
           <th class="sortable" data-key="name">商品</th>
+          <th class="sortable" data-key="jan">JAN</th>
           <th class="num sortable" data-key="price">買取価格</th>
           <th class="sortable" data-key="shop">最高値の買取店</th>
           <th class="sortable" data-key="seller">販売元</th>
@@ -239,7 +241,7 @@ function cell(text, cls) {
 function render() {
   const term = q.value.trim().toLowerCase();
   const rows = DATA
-    .filter(r => !term || [r.name, r.shop, r.seller].join(" ").toLowerCase().includes(term))
+    .filter(r => !term || [r.name, r.jan || "", r.shop, r.seller].join(" ").toLowerCase().includes(term))
     .filter(r => !(hideChecked.checked && active().has(r.name)))
     .sort((a, b) => {
       const x = a[sortKey], y = b[sortKey];
@@ -281,6 +283,7 @@ function render() {
       tdChk,
       cell(r.rank, "num"),
       tdName,
+      cell(r.jan || "—", "jan" + (r.jan ? "" : " empty")),
       cell(yen(r.price), "num" + (r.price == null ? " empty" : "")),
       cell(r.shop || "—", r.shop ? "" : "empty"),
       cell(r.seller || "—", r.seller ? "" : "empty"),
@@ -466,9 +469,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("md", help="ランキングのmdファイル")
     ap.add_argument("-o", "--out", default="index.html", help="出力先（既定: index.html）")
+    ap.add_argument("--jan", help="順位とJANの対応表（TSV: rank<TAB>jan）。あればJAN列に表示")
     args = ap.parse_args()
 
     meta, rows = parse(Path(args.md).read_text(encoding="utf-8"))
+    if args.jan:
+        jm = {}
+        for line in Path(args.jan).read_text(encoding="utf-8").splitlines()[1:]:
+            if "\t" in line:
+                k, v = line.split("\t")[:2]
+                jm[int(k)] = v.strip()
+        for r in rows:
+            r["jan"] = jm.get(r["rank"], "")
     if not rows:
         sys.exit("表の行が見つからなかった。mdの形式を確認して。")
     Path(args.out).write_text(build(meta, rows), encoding="utf-8")
