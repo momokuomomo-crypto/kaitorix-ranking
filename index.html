@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>買取X 差額ランキング TOP100</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #fff; --text: #1d1d1f; --muted: #6b6b70;
+    --line: #e4e4e0; --accent: #0a7d4f; --checked: #eef6f1; --head: #fafaf8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151517; --card: #1e1e21; --text: #ececee; --muted: #9a9aa2;
+      --line: #2e2e33; --accent: #3ccf8e; --checked: #1c2b24; --head: #232327;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    font-size: 14px; line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .meta { color: var(--muted); font-size: 12px; margin: 0 0 4px; }
+  .meta a { color: inherit; }
+  .note { color: var(--muted); font-size: 12px; margin: 0 0 16px; }
+  .toolbar {
+    position: sticky; top: 0; z-index: 2; background: var(--bg);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0 12px;
+  }
+  .toolbar input[type=search] {
+    flex: 1 1 220px; min-width: 0; padding: 7px 10px; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--card); color: var(--text); font-size: 14px;
+  }
+  .toolbar label { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); white-space: nowrap; }
+  button {
+    padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--text); font-size: 13px; cursor: pointer;
+  }
+  button:hover { border-color: var(--muted); }
+  .count { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+  .count b { color: var(--accent); }
+  .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--head); font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; user-select: none; }
+  th.sortable { cursor: pointer; }
+  th.sortable::after { content: " ↕"; opacity: .35; }
+  th.asc::after { content: " ↑"; opacity: 1; }
+  th.desc::after { content: " ↓"; opacity: 1; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.chk, th.chk { width: 40px; text-align: center; }
+  td.chk input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent); }
+  td.diff { color: var(--accent); font-weight: 600; }
+  td.empty { color: var(--muted); }
+  tr.checked td { background: var(--checked); }
+  tr.checked td.name { color: var(--muted); text-decoration: line-through; }
+  td.name a { color: inherit; text-decoration: none; }
+  td.name a:hover { text-decoration: underline; }
+  .foot { color: var(--muted); font-size: 12px; margin-top: 12px; }
+  @media (max-width: 640px) { h1 { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>買取X 差額ランキング TOP100</h1>
+  <p class="meta">取得日時: 2026-12-07 18:15 JST頃　出典: <a href="https://kaitorix.app/ranking/profit?profit_ui=classic" target="_blank" rel="noopener">買取X 差額ランキング</a></p>
+  <p class="note">差額 = 買取価格 + 予想ポイント還元 − 販売価格（現金だけの差ではない）</p>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="商品名・買取店・販売元で絞り込み">
+    <label><input type="checkbox" id="hideChecked"> チェック済みを隠す</label>
+    <span class="count" id="count"></span>
+    <button id="exportBtn" title="チェック状態をJSONで保存">書き出し</button>
+    <button id="importBtn" title="書き出したJSONを読み込む">読み込み</button>
+    <button id="resetBtn">全解除</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="chk">✓</th>
+          <th class="num sortable" data-key="rank">#</th>
+          <th class="sortable" data-key="name">商品</th>
+          <th class="num sortable" data-key="price">買取価格</th>
+          <th class="sortable" data-key="shop">最高値の買取店</th>
+          <th class="sortable" data-key="seller">販売元</th>
+          <th class="num sortable" data-key="diff">差額</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <p class="foot">チェック状態はこのブラウザ（localStorage）に保存される。別の端末に移すときは「書き出し」→「読み込み」で。</p>
+</div>
+
+<script>
+const DATA = [{"rank": 1, "name": "DeLonghi エスプレッソマシン リヴェリア EXAM44055BG サンドベージュ", "price": 191000, "shop": "買取wiki", "seller": "デロンギ公式 楽天市場店", "diff": 29525}, {"rank": 2, "name": "REGZA 75E350S [75インチ]", "price": 138000, "shop": "家電市場", "seller": "Amazon", "diff": 17140}, {"rank": 3, "name": "SteelSeries Arctis Nova Pro Wireless Xbox White 61525", "price": null, "shop": "買取BASE", "seller": "Amazon", "diff": 9745}, {"rank": 4, "name": "REGZA 85E350S [85インチ]", "price": 180000, "shop": "家電市場", "seller": "", "diff": 8610}, {"rank": 5, "name": "SHARP ヘルシオ AX-N1C-B マットブラック", "price": 45700, "shop": "家電市場", "seller": "楽天スーパーDEALSHOP", "diff": 8234}, {"rank": 6, "name": "HITACHI ヘルシーシェフ MRO-S7E W ホワイト", "price": 47000, "shop": "家電市場", "seller": "ECJOY! 楽天市場店", "diff": 5651}, {"rank": 7, "name": "iPhone 16 Plus 128GB black MXVA3J/A SIMフリー", "price": null, "shop": "ケータイゴッド", "seller": "Amazon", "diff": 5076}, {"rank": 8, "name": "FUJIFILM フジノンレンズ XF16-55mmF2.8 R LM WR II", "price": 160500, "shop": "買取wiki", "seller": "いまどき本舗", "diff": 5030}, {"rank": 9, "name": "SHARP 空気清浄機 KI-SX75-T [ブラウン系]", "price": 45200, "shop": "家電市場", "seller": "ホームショッピング", "diff": 4392}, {"rank": 10, "name": "Surface Pro 第11世代 EP2-19235 デューン", "price": 163000, "shop": "アバウテック", "seller": "エディオン 楽天市場店", "diff": 4350}, {"rank": 11, "name": "SONY PS5 DualSense ワイヤレスコントローラー GTA VI リミテッドエディション CFI-ZCT2JZH", "price": null, "shop": "買取一丁目", "seller": "Amazon", "diff": 4307}, {"rank": 12, "name": "SHARP スチームオーブンレンジ ヘルシオ AX-XJ1-B", "price": 35500, "shop": "家電市場", "seller": "ひかりTVショッピング 楽天市場店", "diff": 4176}, {"rank": 13, "name": "VZ-RAM HARADA TOUR WHITE L", "price": null, "shop": "PANDA買取", "seller": "Amazon", "diff": 4001}, {"rank": 14, "name": "SONY WH-1000XM4 (LM) [ミッドナイトブルー]", "price": 44000, "shop": "買取楽園", "seller": "ec-art Qoo10店", "diff": 3875}, {"rank": 15, "name": "New Kindle Paperwhite 16GB ブラック B0CFPL6CFY", "price": null, "shop": "PANDA買取", "seller": "Amazon", "diff": 3575}, {"rank": 16, "name": "CANON EOS RP ボディ", "price": 95100, "shop": "家電市場", "seller": "apex 楽天市場店", "diff": 3564}, {"rank": 17, "name": "SONY E 70-350mm F4.5-6.3 G OSS SEL70350G", "price": 89500, "shop": "買取ルデヤ", "seller": "ECカレント", "diff": 3472}, {"rank": 18, "name": "SHARP 空気清浄機 KI-SX75-W [ホワイト系]", "price": 44200, "shop": "家電市場", "seller": "ホームショッピング", "diff": 3392}, {"rank": 19, "name": "富士通 PLAZION HDS-302V [ホワイト]", "price": 34000, "shop": "家電市場", "seller": "TRYX3 楽天市場店", "diff": 3060}, {"rank": 20, "name": "SHARP 過熱水蒸気オーブンレンジ PLAINLY RE-WF306-W ホワイト", "price": 35000, "shop": "買取wiki", "seller": "楽天スーパーDEALSHOP", "diff": 2893}, {"rank": 21, "name": "セラムヒート ERKS10NS", "price": 48000, "shop": "ドラゴンモバイル", "seller": "DIY FACTORY ONLINE SHOP", "diff": 2809}, {"rank": 22, "name": "SHARP 自動調理鍋 ヘルシオ ホットクック KN-HW24K-W プレミアムホワイト", "price": 60200, "shop": "家電市場", "seller": "GBFT Online", "diff": 2803}, {"rank": 23, "name": "iPhone 16 Plus 256GB white MXVH3J/A SIMフリー", "price": null, "shop": "ジェーシカモバイル", "seller": "Amazon", "diff": 2676}, {"rank": 24, "name": "富士通 PLAZION DAS-15V-B [ブラック]", "price": 25000, "shop": "家電市場", "seller": "イーベスト", "diff": 2535}, {"rank": 25, "name": "SAPPHIRE by LOOZER SDW-5000", "price": 22300, "shop": "家電市場", "seller": "ディーライズ Qoo10店", "diff": 2465}, {"rank": 26, "name": "iPhone 17 Pro Max 512GB シルバー MFYC4J/A SIMフリー", "price": null, "shop": "買取BASE", "seller": "Amazon", "diff": 2356}, {"rank": 27, "name": "iPhone 17 Pro 256GB シルバー MG854J/A SIMフリー", "price": 181600, "shop": "PANDA買取", "seller": "らいぶshop", "diff": 2227}, {"rank": 28, "name": "Whisper Flex Touch 2 DXCF72JP(GR) [グレージュ]", "price": 12500, "shop": "家電市場", "seller": "", "diff": 2207}, {"rank": 29, "name": "プレイステーション5 デジタル・エディション CFI-2200B02S 825GB ミッドナイト ブラック", "price": null, "shop": "買取BASE", "seller": "Amazon", "diff": 2125}, {"rank": 30, "name": "Callaway クラブセット X HOT 11本 キャディバッグ付き S 右用", "price": 87500, "shop": "買取wiki", "seller": "XPRICE 楽天市場店", "diff": 2080}, {"rank": 31, "name": "Meta Quest 3 512GB", "price": 93200, "shop": "買取BASE", "seller": "楽天ビック", "diff": 2060}, {"rank": 32, "name": "ASUS Vivobook 15 M1502XA-R785W", "price": null, "shop": "家電市場", "seller": "Amazon", "diff": 1964}, {"rank": 33, "name": "プレイステーション5 デジタル・エディション CFI-2200B01 [825GB]", "price": 53800, "shop": "PANDA買取", "seller": "Amazon", "diff": 1925}, {"rank": 34, "name": "iPhone 18 Pro 256GB グレイシャー MJR84J/A SIMフリー", "price": 211500, "shop": "買取BASE", "seller": "らいぶshop", "diff": 1786}, {"rank": 35, "name": "Apple Watch Series 12 GPS 42mm ダークブロンズ / オリーブ M/L MJEG4X/A", "price": null, "shop": "家電市場", "seller": "Amazon", "diff": 1740}, {"rank": 36, "name": "Voigtlander ULTRON Vintage Line 35mm F2 Aspherical TypeII VM", "price": 65000, "shop": "買取楽園", "seller": "楽天ビック", "diff": 1720}, {"rank": 37, "name": "TOSHIBA スチームオーブンレンジ 石窯オーブン ER-Y60-W ホワイト", "price": 22400, "shop": "家電市場", "seller": "楽天スーパーDEALSHOP", "diff": 1691}, {"rank": 38, "name": "Panasonic スマートクローゼット（左開き） HCC-R600AL-X ミラー", "price": 282000, "shop": "買取一丁目", "seller": "デンキチWeb Yahoo!店", "diff": 1680}, {"rank": 39, "name": "BOSE QuietComfort Headphones Chilled Lilac", "price": 23000, "shop": "買取一丁目", "seller": "らいぶshop", "diff": 1660}, {"rank": 40, "name": "AQUOS XLED 4T-C50GP2 [50インチ]", "price": 118000, "shop": "家電市場", "seller": "murauchi.co.jp", "diff": 1653}, {"rank": 41, "name": "BRIDGESTONE ゴルフクラブセット BG-100 Rシャフト 11本セット", "price": 65000, "shop": "買取wiki", "seller": "", "diff": 1568}, {"rank": 42, "name": "FUJIFILM instax mini Evo 2 BLACK", "price": null, "shop": "森森買取", "seller": "Amazon", "diff": 1431}, {"rank": 43, "name": "EPSON プロジェクタ EB-W55", "price": 69000, "shop": "携帯空間", "seller": "PCボンバー 楽天市場店", "diff": 1374}, {"rank": 44, "name": "Surface Laptop 13インチ 第2世代 EP2-85688 [バイオレット]", "price": 176500, "shop": "携帯空間", "seller": "Joshin web", "diff": 1309}, {"rank": 45, "name": "Surface Laptop 13インチ 第2世代 EP2-85666 [ブラック]", "price": 176500, "shop": "携帯空間", "seller": "Joshin web", "diff": 1309}, {"rank": 46, "name": "Panasonic 自動調理鍋 オートクッカー ビストロ NF-AC1000-K ブラック", "price": 62800, "shop": "家電市場", "seller": "murauchi.co.jp", "diff": 1219}, {"rank": 47, "name": "ASUS Vivobook 14 X1404VA-C38D42BU (SSD 512GB)", "price": null, "shop": "家電市場", "seller": "Amazon", "diff": 1139}, {"rank": 48, "name": "SHARP 過熱水蒸気オーブンレンジ PLAINLY RE-WF276-B ブラック", "price": 26100, "shop": "家電市場", "seller": "楽天スーパーDEALSHOP", "diff": 1096}, {"rank": 49, "name": "ED-M90-WH [ホワイト]", "price": 32800, "shop": "家電市場", "seller": "ムラウチ", "diff": 1080}, {"rank": 50, "name": "Nintendo Switch 2 モンスターハンターワイルズ セット BEE-S-KB6PF", "price": 55600, "shop": "ジェーシカモバイル", "seller": "楽天ブックス", "diff": 1043}, {"rank": 51, "name": "ALPINE カーオーディオ PF9DA-JI-64", "price": null, "shop": "森森買取", "seller": "Amazon", "diff": 1040}, {"rank": 52, "name": "ZOJIRUSHI 豪熱大火力 NW-YC10-BZ [スレートブラック]", "price": 28000, "shop": "買取一丁目", "seller": "ムラウチ", "diff": 1012}, {"rank": 53, "name": "iPhone 18 Pro Max 256GB バーガンディ MJX74J/A SIMフリー", "price": 232000, "shop": "買取BASE", "seller": "Kizuna Store", "diff": 968}, {"rank": 54, "name": "SHARP 空気清浄機 KI-TD50-W ホワイト系", "price": 34600, "shop": "家電市場", "seller": "ホームショッピング", "diff": 916}, {"rank": 55, "name": "HiKoki 電気ディスクグラインダ G13SP 200V", "price": 11000, "shop": "買取wiki", "seller": "ECJOY! 楽天市場店", "diff": 906}, {"rank": 56, "name": "Panasonic リチウムイオンバッテリー NKY587B02 ブラック", "price": 34000, "shop": "買取wiki", "seller": "", "diff": 879}, {"rank": 57, "name": "Surface Pro 12インチ EP2-27747 [バイオレット]", "price": 140500, "shop": "携帯空間", "seller": "エディオン 楽天市場店", "diff": 878}, {"rank": 58, "name": "GreenOn ザ・ゴルフウォッチ GS501 [ブラック]", "price": 18000, "shop": "買取wiki", "seller": "ECJOY! 楽天市場店", "diff": 805}, {"rank": 59, "name": "SONY ワイヤレスイヤホン LinkBuds Open WF-L910BZ ブラック", "price": null, "shop": "買取一丁目", "seller": "Amazon", "diff": 748}, {"rank": 60, "name": "SONY ワイヤレスイヤホン LinkBuds Open WF-L910WZ ホワイト", "price": null, "shop": "買取一丁目", "seller": "Amazon", "diff": 748}, {"rank": 61, "name": "Nintendo Switch 2 日本語・国内専用 BEE-S-KB6CA", "price": 54700, "shop": "買取BASE", "seller": "Joshin web", "diff": 724}, {"rank": 62, "name": "Microsoft Xbox Series X 本体 1TB RRT-00015", "price": 127500, "shop": "森森買取", "seller": "ECJOY!", "diff": 668}, {"rank": 63, "name": "SHARP プラズマクラスター25000 加湿空気清浄機 KI-TS50-W ホワイト", "price": 26200, "shop": "家電市場", "seller": "ひかりTVショッピング 楽天市場店", "diff": 620}, {"rank": 64, "name": "iPhone 17 Pro Max 256GB シルバー MFY84J/A SIMフリー", "price": 196500, "shop": "森森買取", "seller": "らいぶshop", "diff": 618}, {"rank": 65, "name": "ASUS Vivobook 14 X1404VA-C38D41BU (SSD 128GB)", "price": null, "shop": "家電市場", "seller": "Amazon", "diff": 589}, {"rank": 66, "name": "SHARP オーブンレンジ PLAINLY RE-WF185-B ブラック", "price": 20900, "shop": "家電市場", "seller": "ひかりTVショッピング 楽天市場店", "diff": 584}, {"rank": 67, "name": "Surface Pro 第11世代 EP2-19231 デューン", "price": 147000, "shop": "アバウテック", "seller": "エディオン 楽天市場店", "diff": 572}, {"rank": 68, "name": "FUJIFILM instax mini 13 チェキ [クレイホワイト]", "price": null, "shop": "森森買取", "seller": "Amazon", "diff": 555}, {"rank": 69, "name": "FUJIFILM instax mini 13 チェキ [ドリーミーパープル]", "price": null, "shop": "森森買取", "seller": "Amazon", "diff": 555}, {"rank": 70, "name": "FUJIFILM instax mini 13 チェキ [フロストブルー]", "price": null, "shop": "森森買取", "seller": "Amazon", "diff": 555}, {"rank": 71, "name": "ファイアーエムブレム 万紫千紅 [Nintendo Switch 2 専用]", "price": 8000, "shop": "PANDA買取", "seller": "Joshin web", "diff": 485}, {"rank": 72, "name": "Coleman フォールディングチェア NX 2238314 ヘザーグレー", "price": null, "shop": "買取wiki", "seller": "Amazon", "diff": 445}, {"rank": 73, "name": "FUJIFILM instax mini 13 チェキ [ラグーングリーン]", "price": null, "shop": "買取ルデヤ", "seller": "Amazon", "diff": 405}, {"rank": 74, "name": "FUJIFILM instax WIDE 400 チェキ [グリーン]", "price": 20200, "shop": "森森買取", "seller": "いまどき本舗", "diff": 400}, {"rank": 75, "name": "ドラゴンボールスーパーカードゲーム フュージョンワールド BRIGHTNESS OF HOPE", "price": null, "shop": "買取マッチョ", "seller": "Amazon", "diff": 395}, {"rank": 76, "name": "FUJIFILM instax mini Evo チェキ ジェントルローズ", "price": null, "shop": "森森買取", "seller": "Amazon", "diff": 388}, {"rank": 77, "name": "Surface Pro 12インチ EP2-27667 [プラチナ]", "price": 140000, "shop": "携帯空間", "seller": "エディオン 楽天市場店", "diff": 378}, {"rank": 78, "name": "ゼノブレイドクロス ディフィニティブエディション [Nintendo Switch]", "price": 4800, "shop": "買取一丁目", "seller": "楽天ブックス", "diff": 356}, {"rank": 79, "name": "Apple AirPods Pro 第3世代 MFHP4J/A", "price": null, "shop": "買取エノキング", "seller": "Amazon", "diff": 352}, {"rank": 80, "name": "DENON レコードプレーヤー DP-200USB プレミアムシルバー", "price": 19000, "shop": "買取wiki", "seller": "イーベスト", "diff": 349}, {"rank": 81, "name": "SALONIA EMSリフトブラシ SAL22206SL", "price": 13500, "shop": "買取商店", "seller": "", "diff": 345}, {"rank": 82, "name": "Panasonic コーヒーメーカー NC-A58-K [ブラック]", "price": 18000, "shop": "買取一丁目", "seller": "murauchi.co.jp", "diff": 335}, {"rank": 83, "name": "Panasonic コーヒーメーカー NC-A58-W [ホワイト]", "price": 18000, "shop": "買取wiki", "seller": "murauchi.co.jp", "diff": 335}, {"rank": 84, "name": "Nintendo Switch 2 ゼルダの伝説 40周年 アニバーサリーエディション BEE-S-KL6CC", "price": 56800, "shop": "買取BASE", "seller": "らいぶshop", "diff": 320}, {"rank": 85, "name": "富士通 PLAZION DAS-15V-W ホワイト", "price": 25000, "shop": "家電市場", "seller": "TRYX3 2号店", "diff": 308}, {"rank": 86, "name": "マリオカート ワールド [Nintendo Switch 2 専用]", "price": 7800, "shop": "買取商店", "seller": "Joshin web", "diff": 285}, {"rank": 87, "name": "ED-M90-BK [ブラック]", "price": 32000, "shop": "家電市場", "seller": "ムラウチ", "diff": 280}, {"rank": 88, "name": "SHARP 加湿空気清浄機 KI-SX70-T ブラウン系", "price": 33400, "shop": "家電市場", "seller": "ひかりTVショッピング 楽天市場店", "diff": 274}, {"rank": 89, "name": "KPH-1026B/K [ブラック]", "price": 9000, "shop": "家電市場", "seller": "ソフマップ Yahoo!店", "diff": 268}, {"rank": 90, "name": "DOSHISHA サーキュライト KCC-A12CM ホワイト", "price": 27000, "shop": "買取wiki", "seller": "", "diff": 264}, {"rank": 91, "name": "SHURE MV7+ ポッドキャストマイクロホン ブラック MV7+-K", "price": 34000, "shop": "買取wiki", "seller": "", "diff": 261}, {"rank": 92, "name": "Microsoft Xbox Elite ワイヤレス コントローラー シリーズ 2 FST-00009", "price": 20000, "shop": "買取エノキング", "seller": "楽天スーパーDEALSHOP", "diff": 250}, {"rank": 93, "name": "Nintendo Switch HAD-S-KABAH [ネオンブルー・ネオンレッド]", "price": 43800, "shop": "買取BASE", "seller": "XPRICE 楽天市場店", "diff": 249}, {"rank": 94, "name": "Panasonic ビューティ・トワレ CH961SPF パステルアイボリー", "price": 17600, "shop": "買取一丁目", "seller": "apex 楽天市場店", "diff": 246}, {"rank": 95, "name": "FUJIFILM instax SQUARE フィルム 20枚入 WW 2", "price": 2340, "shop": "PANDA買取", "seller": "", "diff": 234}, {"rank": 96, "name": "FUJIFILM instax SQUARE 2 SQ2 チェキ [ミスティホワイト]", "price": 15000, "shop": "森森買取", "seller": "ECカレント", "diff": 224}, {"rank": 97, "name": "Amazon Echo Dot Max (2025年発売) グラファイト", "price": 8300, "shop": "買取一丁目", "seller": "Joshin web", "diff": 211}, {"rank": 98, "name": "FUJIFILM チェキフィルム instax mini JP1 (10枚入)", "price": 1160, "shop": "買取wiki", "seller": "", "diff": 210}, {"rank": 99, "name": "ゼルダの伝説 時のオカリナ [Nintendo Switch 2 専用]", "price": 7010, "shop": "PANDA買取", "seller": "Joshin web", "diff": 195}, {"rank": 100, "name": "Nintendo Switch Joy-Con (L)/(R) HAC-A-JAPAA ブルー/ネオンイエロー", "price": null, "shop": "買取TOJO", "seller": "Amazon", "diff": 191}];
+const STORAGE_KEY = "kaitorix-ranking-checks-v1";
+const yen = n => (n == null ? "—" : n.toLocaleString("ja-JP"));
+const searchUrl = name => "https://www.google.com/search?q=" + encodeURIComponent(name);
+
+// 順位は日によって変わるので、商品名をキーにして保存する
+function loadChecks() {
+  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")); }
+  catch (e) { return new Set(); }
+}
+function saveChecks() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...checks])); } catch (e) {}
+}
+
+let checks = loadChecks();
+let sortKey = "rank", sortDir = 1;
+
+const tbody = document.getElementById("tbody");
+const q = document.getElementById("q");
+const hideChecked = document.getElementById("hideChecked");
+const countEl = document.getElementById("count");
+
+function cell(text, cls) {
+  const td = document.createElement("td");
+  if (cls) td.className = cls;
+  td.textContent = text;
+  return td;
+}
+
+function render() {
+  const term = q.value.trim().toLowerCase();
+  const rows = DATA
+    .filter(r => !term || [r.name, r.shop, r.seller].join(" ").toLowerCase().includes(term))
+    .filter(r => !(hideChecked.checked && checks.has(r.name)))
+    .sort((a, b) => {
+      const x = a[sortKey], y = b[sortKey];
+      if (x == null && y == null) return a.rank - b.rank;
+      if (x == null || x === "") return 1;   // 空欄は常に下へ
+      if (y == null || y === "") return -1;
+      if (typeof x === "number") return (x - y) * sortDir || a.rank - b.rank;
+      return x.localeCompare(y, "ja") * sortDir || a.rank - b.rank;
+    });
+
+  tbody.replaceChildren(...rows.map(r => {
+    const tr = document.createElement("tr");
+    if (checks.has(r.name)) tr.classList.add("checked");
+
+    const tdChk = document.createElement("td");
+    tdChk.className = "chk";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = checks.has(r.name);
+    cb.setAttribute("aria-label", r.name);
+    cb.addEventListener("change", () => {
+      cb.checked ? checks.add(r.name) : checks.delete(r.name);
+      saveChecks();
+      if (hideChecked.checked) render();
+      else { tr.classList.toggle("checked", cb.checked); updateCount(); }
+    });
+    tdChk.appendChild(cb);
+
+    const tdName = document.createElement("td");
+    tdName.className = "name";
+    const a = document.createElement("a");
+    a.href = searchUrl(r.name); a.target = "_blank"; a.rel = "noopener";
+    a.textContent = r.name;
+    tdName.appendChild(a);
+
+    tr.append(
+      tdChk,
+      cell(r.rank, "num"),
+      tdName,
+      cell(yen(r.price), "num" + (r.price == null ? " empty" : "")),
+      cell(r.shop || "—", r.shop ? "" : "empty"),
+      cell(r.seller || "—", r.seller ? "" : "empty"),
+      cell(r.diff == null ? "—" : "+" + yen(r.diff), "num diff"),
+    );
+    return tr;
+  }));
+  updateCount(rows.length);
+}
+
+function updateCount(shown) {
+  const done = DATA.filter(r => checks.has(r.name)).length;
+  const s = shown == null ? tbody.children.length : shown;
+  countEl.innerHTML = `チェック <b>${done}</b> / ${DATA.length}　表示 ${s}件`;
+}
+
+document.querySelectorAll("th.sortable").forEach(th => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.key;
+    if (sortKey === key) sortDir = -sortDir;
+    else { sortKey = key; sortDir = (key === "diff" || key === "price") ? -1 : 1; }
+    document.querySelectorAll("th.sortable").forEach(h => h.classList.remove("asc", "desc"));
+    th.classList.add(sortDir === 1 ? "asc" : "desc");
+    render();
+  });
+});
+q.addEventListener("input", render);
+hideChecked.addEventListener("change", render);
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!checks.size) return;
+  if (!confirm(`チェック ${checks.size} 件を全部外す？`)) return;
+  checks.clear(); saveChecks(); render();
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ key: STORAGE_KEY, checks: [...checks] }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kaitorix-checks.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+const importFile = document.getElementById("importFile");
+document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", async () => {
+  const f = importFile.files[0];
+  if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    const list = Array.isArray(obj) ? obj : obj.checks;
+    if (!Array.isArray(list)) throw new Error("形式が違う");
+    list.forEach(n => checks.add(String(n)));
+    saveChecks(); render();
+  } catch (e) {
+    alert("読み込めなかった: " + e.message);
+  }
+  importFile.value = "";
+});
+
+document.querySelector('th[data-key="rank"]').classList.add("asc");
+render();
+</script>
+</body>
+</html>
