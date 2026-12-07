@@ -189,10 +189,11 @@ TEMPLATE = r"""<!DOCTYPE html>
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
     font-size: 14px; line-height: 1.6; }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
-  nav { display: flex; gap: 16px; font-size: 13px; margin-bottom: 12px; }
-  nav a { color: var(--muted); text-decoration: none; }
-  nav a:hover { color: var(--text); }
-  nav a.cur { color: var(--text); font-weight: 600; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; padding: 4px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; width: fit-content; max-width: 100%; }
+  nav a { padding: 6px 14px; border-radius: 7px; font-size: 14px; color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--text); background: var(--bg); }
+  nav a.cur { color: #fff; background: var(--accent); font-weight: 600; }
   h1 { font-size: 20px; margin: 0 0 6px; }
   .meta p { margin: 0; color: var(--muted); font-size: 12px; }
   .cards { display: flex; gap: 10px; margin: 16px 0 8px; flex-wrap: wrap; }
@@ -237,7 +238,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <nav><a href="./">差額ランキング TOP100</a><a class="cur" href="abc.html">ABC判定</a></nav>
+  <nav><a href="./">← 差額ランキング TOP100</a><a class="cur" href="abc.html">ABC判定</a></nav>
   <h1>__TITLE__</h1>
   <div class="meta">__META__</div>
   <div class="cards">__CARDS__</div>
