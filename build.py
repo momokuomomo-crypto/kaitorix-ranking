@@ -82,6 +82,10 @@ TEMPLATE = r"""<!DOCTYPE html>
   }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 20px; margin: 0 0 4px; }
+  nav { display: flex; gap: 16px; font-size: 13px; margin-bottom: 12px; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--text); }
+  nav a.cur { color: var(--text); font-weight: 600; }
   .meta { color: var(--muted); font-size: 12px; margin: 0 0 4px; }
   .meta a { color: inherit; }
   .note { color: var(--muted); font-size: 12px; margin: 0 0 16px; }
@@ -147,6 +151,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
+  <nav><a class="cur" href="./">差額ランキング TOP100</a><a href="abc.html">ABC判定（現金差額で再判定）</a></nav>
   <h1>買取X 差額ランキング TOP100</h1>
   <p class="meta">取得日時: __FETCHED__　出典: <a href="__SOURCE_URL__" target="_blank" rel="noopener">__SOURCE_LABEL__</a></p>
   <p class="note">差額 = 買取価格 + 予想ポイント還元 − 販売価格（現金だけの差ではない）</p>

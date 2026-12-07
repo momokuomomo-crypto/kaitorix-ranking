@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>買取マッチング 最終まとめ：TOP100 全件ABC判定</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #fff; --text: #1d1d1f; --muted: #6b6b70; --line: #e4e4e0;
+    --accent: #0a7d4f; --head: #fafaf8; --neg: #b3261e;
+    --a: #0a7d4f; --a-bg: #e8f5ee; --b: #9a6700; --b-bg: #fdf4dc; --c: #6b6b70; --c-bg: #efefec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151517; --card: #1e1e21; --text: #ececee; --muted: #9a9aa2; --line: #2e2e33;
+      --accent: #3ccf8e; --head: #232327; --neg: #ff8a80;
+      --a: #3ccf8e; --a-bg: #1c2b24; --b: #e3b341; --b-bg: #2d2615; --c: #9a9aa2; --c-bg: #26262a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    font-size: 14px; line-height: 1.6; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  nav { display: flex; gap: 16px; font-size: 13px; margin-bottom: 12px; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--text); }
+  nav a.cur { color: var(--text); font-weight: 600; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .meta p { margin: 0; color: var(--muted); font-size: 12px; }
+  .cards { display: flex; gap: 10px; margin: 16px 0 8px; flex-wrap: wrap; }
+  .card { flex: 1 1 120px; display: flex; align-items: baseline; gap: 8px; padding: 12px 16px;
+    border-radius: 10px; text-decoration: none; color: inherit; border: 1px solid var(--line); background: var(--card); }
+  .card .g { font-weight: 700; font-size: 16px; width: 1.6em; height: 1.6em; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .card .n { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card .u { color: var(--muted); }
+  .ga .g { background: var(--a-bg); color: var(--a); }
+  .gb .g { background: var(--b-bg); color: var(--b); }
+  .gc .g { background: var(--c-bg); color: var(--c); }
+  section { margin-top: 28px; }
+  h2 { font-size: 16px; margin: 0 0 8px; padding-left: 10px; border-left: 4px solid var(--line); }
+  .grade-a h2 { border-color: var(--a); }
+  .grade-b h2 { border-color: var(--b); }
+  #c h2 { border-color: var(--c); }
+  .conclusion { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .conclusion h2 { border: none; padding: 0; }
+  .addendum { background: var(--b-bg); border-radius: 10px; padding: 14px 16px; }
+  .addendum h2 { border: none; padding: 0; }
+  ul { margin: 0; padding-left: 1.3em; }
+  li { margin: 2px 0; }
+  p { margin: 6px 0; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--head); font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.pos { color: var(--accent); font-weight: 600; }
+  td.neg { color: var(--neg); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable::after { content: " ↕"; opacity: .35; }
+  th.asc::after { content: " ↑"; opacity: 1; }
+  th.desc::after { content: " ↓"; opacity: 1; }
+  td.note { color: var(--muted); font-size: 12px; }
+  td.name a { color: inherit; text-decoration: none; }
+  td.name a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="./">差額ランキング TOP100</a><a class="cur" href="abc.html">ABC判定</a></nav>
+  <h1>買取マッチング 最終まとめ：TOP100 全件ABC判定</h1>
+  <div class="meta"><p>調査日: 2026-12-07（買取価格 19:08〜19:45、販売価格 19:19〜20:03 JST）</p><p>買取価格: 買取X 各商品ページの最高値（直近の行）</p><p>販売価格: 販売元を優先し、在庫のある大手店・価格.com掲載の最安値で確認</p></div>
+  <div class="cards"><a class="card ga" href="#a"><span class="g">A</span><span class="n">3</span><span class="u">件</span></a><a class="card gb" href="#b"><span class="g">B</span><span class="n">5</span><span class="u">件</span></a><a class="card gc" href="#c"><span class="g">C</span><span class="n">92</span><span class="u">件</span></a></div>
+  <section class=""><h2>判定基準</h2><ul><li>A：現金差額（最高買取 − 販売価格）がプラスで、想定送料（小物1,000円／中型1,500円／大型3,000円／大型TV 8,000円目安）を引いても残る</li><li>B：現金だとマイナスだが、表示ポイントまで入れるとプラス（送料・手数料は引く前）</li><li>C：それ以外（ポイント込みでもマイナス、または実質トントン）</li></ul></section>
+<section class="conclusion"><h2>結論</h2><ul><li><b>A：3件</b>（#3 SteelSeries、#14 WH-1000XM4、#2 REGZA 75インチ ※TV送料次第）</li><li><b>B：5件</b>（#1 デロンギ、#5 ヘルシオ、#41 ゴルフセット、#80 DENON、#95 SQUAREフィルム）</li><li><b>C：92件</b></li><li>ランキングの「差額」は楽天の高倍率ポイントと古い買取価格に大きく依存していた。現金で確実に残るのは100件中わずかだった。</li></ul></section>
+<section class=""><h2>注意点（全体）</h2><ul><li>Amazon.co.jpは終始503エラーで直接確認できず、Amazon価格は価格.com掲載分のみ使用。在庫は価格.com経由では多くが不明。</li><li>楽天ポイントは閲覧アカウント依存の倍率表示（8.5倍・9.5倍・Super DEAL 40%等）で、誰でも同条件とは限らない。</li><li>買取価格は日々変動。買う直前の再確認が必須。</li></ul></section>
+<section class="grade-a" id="a"><h2>A判定（3件）</h2><div class="table-wrap"><table><thead><tr><th class="num">#</th><th class="">商品</th><th class="num">JAN</th><th class="num">最高買取</th><th class="num">販売価格</th><th class="">販売店</th><th class="num">現金差額</th><th class="">備考</th></tr></thead><tbody><tr><td class="num">3</td><td class="">SteelSeries Arctis Nova Pro Wireless Xbox White</td><td class="num">5707119058056</td><td class="num">42,700</td><td class="num">34,980</td><td class="">Amazon（価格.com掲載）</td><td class="num pos">+7,720</td><td class="">小物で送料が安い。一番まともなA。在庫は未確認</td></tr><tr><td class="num">14</td><td class="">SONY WH-1000XM4 (LM) ミッドナイトブルー</td><td class="num">4548736132528</td><td class="num">44,000</td><td class="num">42,326</td><td class="">MoriMoriStore</td><td class="num pos">+1,674</td><td class="">送料を引くと残り数百円程度。薄い</td></tr><tr><td class="num">2</td><td class="">REGZA 75E350S [75インチ]</td><td class="num">4570177941445</td><td class="num">138,000</td><td class="num">128,000</td><td class="">Amazon（価格.com掲載）</td><td class="num pos">+10,000</td><td class="">大型TVの買取送料・搬出条件次第で消える。在庫未確認</td></tr></tbody></table></div></section>
+<section class="grade-b" id="b"><h2>B判定（5件）</h2><div class="table-wrap"><table><thead><tr><th class="num">#</th><th class="">商品</th><th class="num">JAN</th><th class="num">最高買取</th><th class="num">販売価格</th><th class="num">ポイント</th><th class="num">ポイント込差額</th><th class="">備考</th></tr></thead><tbody><tr><td class="num">1</td><td class="">DeLonghi リヴェリア EXAM44055BG</td><td class="num">4988371024879</td><td class="num">191,000</td><td class="num">218,000</td><td class="num">29,294</td><td class="num pos">+2,294</td><td class="">大型で送料を引くと実質マイナス濃厚</td></tr><tr><td class="num">5</td><td class="">SHARP ヘルシオ AX-N1C-B</td><td class="num">4550556174312</td><td class="num">45,700</td><td class="num">69,800</td><td class="num">29,855</td><td class="num pos">+5,755</td><td class="">Super DEAL 40%前提。販売価格自体が高め</td></tr><tr><td class="num">41</td><td class="">BRIDGESTONE ゴルフクラブセット BG-100</td><td class="num">4547333451278</td><td class="num">65,000</td><td class="num">72,910</td><td class="num">11,222</td><td class="num pos">+3,312</td><td class="">お取り寄せ。大型送料あり</td></tr><tr><td class="num">80</td><td class="">DENON DP-200USB</td><td class="num">4582116360484</td><td class="num">19,000</td><td class="num">22,201</td><td class="num">3,887</td><td class="num pos">+686</td><td class="">薄い</td></tr><tr><td class="num">95</td><td class="">instax SQUARE フィルム 20枚 WW 2</td><td class="num">4547410370003</td><td class="num">2,340</td><td class="num">2,420</td><td class="num">242</td><td class="num pos">+162</td><td class="">ほぼトントン</td></tr></tbody></table></div></section>
+<section class=""><h2>現金差額はプラスだが送料で消えるもの（C扱い）</h2><div class="table-wrap"><table><thead><tr><th class="num">#</th><th class="">商品</th><th class="num">最高買取</th><th class="num">販売価格</th><th class="num">現金差額</th><th class="">理由</th></tr></thead><tbody><tr><td class="num">4</td><td class="">REGZA 85E350S</td><td class="num">180,000</td><td class="num">177,300</td><td class="num pos">+2,700</td><td class="">85インチの送料・搬出で消える</td></tr><tr><td class="num">6</td><td class="">HITACHI ヘルシーシェフ MRO-S7E W</td><td class="num">47,000</td><td class="num">44,998</td><td class="num pos">+2,002</td><td class="">オーブンレンジの送料でほぼ消える。ポイント3,845あり</td></tr><tr><td class="num">39</td><td class="">BOSE QuietComfort Chilled Lilac</td><td class="num">23,000</td><td class="num">22,000</td><td class="num pos">+1,000</td><td class="">送料でトントン</td></tr></tbody></table></div></section>
+<section id="c"><h2>C判定（上記以外の全件・抜粋ではなく全数）</h2><p class="sub">89件。列見出しで並べ替えできる。「ランキング差額」は買取Xのポイント込み差額、「現金差額」は今回の調査結果。</p><div class="table-wrap"><table id="ctable"><thead><tr><th class="num sortable" data-key="rank">#</th><th class="sortable" data-key="name">商品</th><th class="num sortable" data-key="rdiff">ランキング差額</th><th class="num sortable" data-key="cash">現金差額</th><th>備考</th></tr></thead><tbody id="cbody"></tbody></table></div><p>（括弧内は現金差額。詳細な販売店・ポイントは step2-final26-20261207.md と本調査の元表を参照）</p></section>
+<section class="addendum"><h2>追記：#3 の再確認（2026-12-07 20:15 JST）</h2><ul><li>買取 42,700円（買取BASE、1社のみ）は今夜20:11時点の買取Xページでも健在（情報更新日 2026-12-07 19:59 JST）。ただし注意書きあり：<b>2024年以前に製造された商品は買取不可</b>。発売2024/05/10のため、届く在庫の製造年次第では買取不可になり得る。</li><li>仕入れ側：ヨドバシは 48,970〜57,410円・お取り寄せ・在庫店舗0で、仕入れ先としては使えない。+7,720円は Amazon 34,980円（価格.com掲載）の在庫が本当にあって買えることが前提で、Amazonは自動操作だと503で開けず未確認。買うならユーザーのChromeでAmazonの在庫・価格を直接確認するのが必須。</li><li>過去108日で買取価格は1,300円値下がり傾向。</li><li>ランキング100: ranking-100-20261207.md</li><li>選ばれた26件の買取価格: step2-selected26-20261207.md</li><li>残り74件の買取価格: step2-remaining74-20261207.md</li><li>選ばれた26件の販売価格・判定: step2-final26-20261207.md</li></ul></section>
+</div>
+<script>
+const C = [{"rank": 11, "name": "SONY PS5 DualSense ワイヤレスコントローラー GTA VI リミテッドエディション CFI-ZCT2JZH", "cash": -3880, "rdiff": 4307, "note": "", "group": "選ばれた26件"}, {"rank": 26, "name": "iPhone 17 Pro Max 512GB シルバー MFYC4J/A SIMフリー", "cash": -18630, "rdiff": 2356, "note": "", "group": "選ばれた26件"}, {"rank": 27, "name": "iPhone 17 Pro 256GB シルバー MG854J/A SIMフリー", "cash": -14940, "rdiff": 2227, "note": "", "group": "選ばれた26件"}, {"rank": 29, "name": "プレイステーション5 デジタル・エディション CFI-2200B02S 825GB ミッドナイト ブラック", "cash": -5980, "rdiff": 2125, "note": "", "group": "選ばれた26件"}, {"rank": 31, "name": "Meta Quest 3 512GB", "cash": -9220, "rdiff": 2060, "note": "", "group": "選ばれた26件"}, {"rank": 33, "name": "プレイステーション5 デジタル・エディション CFI-2200B01 [825GB]", "cash": -1200, "rdiff": 1925, "note": "", "group": "選ばれた26件"}, {"rank": 34, "name": "iPhone 18 Pro 256GB グレイシャー MJR84J/A SIMフリー", "cash": -19290, "rdiff": 1786, "note": "", "group": "選ばれた26件"}, {"rank": 35, "name": "Apple Watch Series 12 GPS 42mm ダークブロンズ / オリーブ M/L MJEG4X/A", "cash": -11600, "rdiff": 1740, "note": "", "group": "選ばれた26件"}, {"rank": 42, "name": "FUJIFILM instax mini Evo 2 BLACK", "cash": -4880, "rdiff": 1431, "note": "", "group": "選ばれた26件"}, {"rank": 59, "name": "SONY ワイヤレスイヤホン LinkBuds Open WF-L910BZ ブラック", "cash": -4750, "rdiff": 748, "note": "", "group": "選ばれた26件"}, {"rank": 60, "name": "SONY ワイヤレスイヤホン LinkBuds Open WF-L910WZ ホワイト", "cash": -3937, "rdiff": 748, "note": "", "group": "選ばれた26件"}, {"rank": 64, "name": "iPhone 17 Pro Max 256GB シルバー MFY84J/A SIMフリー", "cash": -21962, "rdiff": 618, "note": "", "group": "選ばれた26件"}, {"rank": 68, "name": "FUJIFILM instax mini 13 チェキ [クレイホワイト]", "cash": -1300, "rdiff": 555, "note": "", "group": "選ばれた26件"}, {"rank": 69, "name": "FUJIFILM instax mini 13 チェキ [ドリーミーパープル]", "cash": -1300, "rdiff": 555, "note": "", "group": "選ばれた26件"}, {"rank": 70, "name": "FUJIFILM instax mini 13 チェキ [フロストブルー]", "cash": -1300, "rdiff": 555, "note": "", "group": "選ばれた26件"}, {"rank": 73, "name": "FUJIFILM instax mini 13 チェキ [ラグーングリーン]", "cash": -1300, "rdiff": 405, "note": "", "group": "選ばれた26件"}, {"rank": 74, "name": "FUJIFILM instax WIDE 400 チェキ [グリーン]", "cash": -1598, "rdiff": 400, "note": "", "group": "選ばれた26件"}, {"rank": 75, "name": "ドラゴンボールスーパーカードゲーム フュージョンワールド BRIGHTNESS OF HOPE", "cash": -980, "rdiff": 395, "note": "", "group": "選ばれた26件"}, {"rank": 76, "name": "FUJIFILM instax mini Evo チェキ ジェントルローズ", "cash": -6200, "rdiff": 388, "note": "", "group": "選ばれた26件"}, {"rank": 79, "name": "Apple AirPods Pro 第3世代 MFHP4J/A", "cash": -10100, "rdiff": 352, "note": "", "group": "選ばれた26件"}, {"rank": 86, "name": "マリオカート ワールド [Nintendo Switch 2 専用]", "cash": -780, "rdiff": 285, "note": "", "group": "選ばれた26件"}, {"rank": 96, "name": "FUJIFILM instax SQUARE 2 SQ2 チェキ [ミスティホワイト]", "cash": -4400, "rdiff": 224, "note": "", "group": "選ばれた26件"}, {"rank": 98, "name": "FUJIFILM チェキフィルム instax mini JP1 (10枚入)", "cash": -320, "rdiff": 210, "note": "", "group": "選ばれた26件"}, {"rank": 99, "name": "ゼルダの伝説 時のオカリナ [Nintendo Switch 2 専用]", "cash": -860, "rdiff": 195, "note": "", "group": "選ばれた26件"}, {"rank": 7, "name": "iPhone 16 Plus 128GB black MXVA3J/A SIMフリー", "cash": -21079, "rdiff": 5076, "note": "", "group": "残り74件"}, {"rank": 8, "name": "FUJIFILM フジノンレンズ XF16-55mmF2.8 R LM WR II", "cash": -11342, "rdiff": 5030, "note": "", "group": "残り74件"}, {"rank": 9, "name": "SHARP 空気清浄機 KI-SX75-T [ブラウン系]", "cash": -9600, "rdiff": 4392, "note": "", "group": "残り74件"}, {"rank": 10, "name": "Surface Pro 第11世代 EP2-19235 デューン", "cash": -26800, "rdiff": 4350, "note": "", "group": "残り74件"}, {"rank": 12, "name": "SHARP スチームオーブンレンジ ヘルシオ AX-XJ1-B", "cash": -4300, "rdiff": 4176, "note": "", "group": "残り74件"}, {"rank": 13, "name": "VZ-RAM HARADA TOUR WHITE L", "cash": -867, "rdiff": 4001, "note": "", "group": "残り74件"}, {"rank": 15, "name": "New Kindle Paperwhite 16GB ブラック B0CFPL6CFY", "cash": -3800, "rdiff": 3575, "note": "", "group": "残り74件"}, {"rank": 16, "name": "CANON EOS RP ボディ", "cash": -6790, "rdiff": 3564, "note": "", "group": "残り74件"}, {"rank": 17, "name": "SONY E 70-350mm F4.5-6.3 G OSS SEL70350G", "cash": -22397, "rdiff": 3472, "note": "", "group": "残り74件"}, {"rank": 18, "name": "SHARP 空気清浄機 KI-SX75-W [ホワイト系]", "cash": -10600, "rdiff": 3392, "note": "", "group": "残り74件"}, {"rank": 19, "name": "富士通 PLAZION HDS-302V [ホワイト]", "cash": -1700, "rdiff": 3060, "note": "", "group": "残り74件"}, {"rank": 20, "name": "SHARP 過熱水蒸気オーブンレンジ PLAINLY RE-WF306-W ホワイト", "cash": -3000, "rdiff": 2893, "note": "", "group": "残り74件"}, {"rank": 21, "name": "セラムヒート ERKS10NS", "cash": -499, "rdiff": 2809, "note": "", "group": "残り74件"}, {"rank": 22, "name": "SHARP 自動調理鍋 ヘルシオ ホットクック KN-HW24K-W プレミアムホワイト", "cash": -7800, "rdiff": 2803, "note": "", "group": "残り74件"}, {"rank": 23, "name": "iPhone 16 Plus 256GB white MXVH3J/A SIMフリー", "cash": -37080, "rdiff": 2676, "note": "", "group": "残り74件"}, {"rank": 24, "name": "富士通 PLAZION DAS-15V-B [ブラック]", "cash": -1741, "rdiff": 2535, "note": "", "group": "残り74件"}, {"rank": 25, "name": "SAPPHIRE by LOOZER SDW-5000", "cash": -32700, "rdiff": 2465, "note": "", "group": "残り74件"}, {"rank": 28, "name": "Whisper Flex Touch 2 DXCF72JP(GR) [グレージュ]", "cash": -650, "rdiff": 2207, "note": "", "group": "残り74件"}, {"rank": 30, "name": "Callaway クラブセット X HOT 11本 キャディバッグ付き S 右用", "cash": -16900, "rdiff": 2080, "note": "", "group": "残り74件"}, {"rank": 32, "name": "ASUS Vivobook 15 M1502XA-R785W", "cash": -2800, "rdiff": 1964, "note": "", "group": "残り74件"}, {"rank": 36, "name": "Voigtlander ULTRON Vintage Line 35mm F2 Aspherical TypeII VM", "cash": -8270, "rdiff": 1720, "note": "", "group": "残り74件"}, {"rank": 37, "name": "TOSHIBA スチームオーブンレンジ 石窯オーブン ER-Y60-W ホワイト", "cash": -3661, "rdiff": 1691, "note": "", "group": "残り74件"}, {"rank": 38, "name": "Panasonic スマートクローゼット（左開き） HCC-R600AL-X ミラー", "cash": -46680, "rdiff": 1680, "note": "", "group": "残り74件"}, {"rank": 40, "name": "AQUOS XLED 4T-C50GP2 [50インチ]", "cash": -59375, "rdiff": 1653, "note": "梱包B級品価格。完全新品195,800では更にマイナス", "group": "残り74件"}, {"rank": 43, "name": "EPSON プロジェクタ EB-W55", "cash": -13680, "rdiff": 1374, "note": "", "group": "残り74件"}, {"rank": 44, "name": "Surface Laptop 13インチ 第2世代 EP2-85688 [バイオレット]", "cash": -59790, "rdiff": 1309, "note": "", "group": "残り74件"}, {"rank": 45, "name": "Surface Laptop 13インチ 第2世代 EP2-85666 [ブラック]", "cash": -45090, "rdiff": 1309, "note": "", "group": "残り74件"}, {"rank": 46, "name": "Panasonic 自動調理鍋 オートクッカー ビストロ NF-AC1000-K ブラック", "cash": -7700, "rdiff": 1219, "note": "", "group": "残り74件"}, {"rank": 47, "name": "ASUS Vivobook 14 X1404VA-C38D42BU (SSD 512GB)", "cash": -2800, "rdiff": 1139, "note": "", "group": "残り74件"}, {"rank": 48, "name": "SHARP 過熱水蒸気オーブンレンジ PLAINLY RE-WF276-B ブラック", "cash": -3700, "rdiff": 1096, "note": "", "group": "残り74件"}, {"rank": 49, "name": "ED-M90-WH [ホワイト]", "cash": -2440, "rdiff": 1080, "note": "", "group": "残り74件"}, {"rank": 50, "name": "Nintendo Switch 2 モンスターハンターワイルズ セット BEE-S-KB6PF", "cash": -6900, "rdiff": 1043, "note": "", "group": "残り74件"}, {"rank": 51, "name": "ALPINE カーオーディオ PF9DA-JI-64", "cash": -17600, "rdiff": 1040, "note": "", "group": "残り74件"}, {"rank": 52, "name": "ZOJIRUSHI 豪熱大火力 NW-YC10-BZ [スレートブラック]", "cash": -1980, "rdiff": 1012, "note": "", "group": "残り74件"}, {"rank": 53, "name": "iPhone 18 Pro Max 256GB バーガンディ MJX74J/A SIMフリー", "cash": -16690, "rdiff": 968, "note": "", "group": "残り74件"}, {"rank": 54, "name": "SHARP 空気清浄機 KI-TD50-W ホワイト系", "cash": -10200, "rdiff": 916, "note": "", "group": "残り74件"}, {"rank": 55, "name": "HiKoki 電気ディスクグラインダ G13SP 200V", "cash": -200, "rdiff": 906, "note": "", "group": "残り74件"}, {"rank": 56, "name": "Panasonic リチウムイオンバッテリー NKY587B02 ブラック", "cash": -4070, "rdiff": 879, "note": "", "group": "残り74件"}, {"rank": 57, "name": "Surface Pro 12インチ EP2-27747 [バイオレット]", "cash": -21300, "rdiff": 878, "note": "", "group": "残り74件"}, {"rank": 58, "name": "GreenOn ザ・ゴルフウォッチ GS501 [ブラック]", "cash": -737, "rdiff": 805, "note": "", "group": "残り74件"}, {"rank": 61, "name": "Nintendo Switch 2 日本語・国内専用 BEE-S-KB6CA", "cash": -4450, "rdiff": 724, "note": "", "group": "残り74件"}, {"rank": 62, "name": "Microsoft Xbox Series X 本体 1TB RRT-00015", "cash": -12715, "rdiff": 668, "note": "", "group": "残り74件"}, {"rank": 63, "name": "SHARP プラズマクラスター25000 加湿空気清浄機 KI-TS50-W ホワイト", "cash": -4500, "rdiff": 620, "note": "", "group": "残り74件"}, {"rank": 65, "name": "ASUS Vivobook 14 X1404VA-C38D41BU (SSD 128GB)", "cash": -2800, "rdiff": 589, "note": "", "group": "残り74件"}, {"rank": 66, "name": "SHARP オーブンレンジ PLAINLY RE-WF185-B ブラック", "cash": -1900, "rdiff": 584, "note": "", "group": "残り74件"}, {"rank": 67, "name": "Surface Pro 第11世代 EP2-19231 デューン", "cash": -47180, "rdiff": 572, "note": "", "group": "残り74件"}, {"rank": 71, "name": "ファイアーエムブレム 万紫千紅 [Nintendo Switch 2 専用]", "cash": -700, "rdiff": 485, "note": "予約・未発売", "group": "残り74件"}, {"rank": 72, "name": "Coleman フォールディングチェア NX 2238314 ヘザーグレー", "cash": -965, "rdiff": 445, "note": "", "group": "残り74件"}, {"rank": 77, "name": "Surface Pro 12インチ EP2-27667 [プラチナ]", "cash": -21800, "rdiff": 378, "note": "", "group": "残り74件"}, {"rank": 78, "name": "ゼノブレイドクロス ディフィニティブエディション [Nintendo Switch]", "cash": -744, "rdiff": 356, "note": "", "group": "残り74件"}, {"rank": 81, "name": "SALONIA EMSリフトブラシ SAL22206SL", "cash": -5900, "rdiff": 345, "note": "", "group": "残り74件"}, {"rank": 82, "name": "Panasonic コーヒーメーカー NC-A58-K [ブラック]", "cash": -3979, "rdiff": 335, "note": "", "group": "残り74件"}, {"rank": 83, "name": "Panasonic コーヒーメーカー NC-A58-W [ホワイト]", "cash": -3700, "rdiff": 335, "note": "", "group": "残り74件"}, {"rank": 84, "name": "Nintendo Switch 2 ゼルダの伝説 40周年 アニバーサリーエディション BEE-S-KL6CC", "cash": -6498, "rdiff": 320, "note": "予約・未発売", "group": "残り74件"}, {"rank": 85, "name": "富士通 PLAZION DAS-15V-W ホワイト", "cash": -7780, "rdiff": 308, "note": "", "group": "残り74件"}, {"rank": 87, "name": "ED-M90-BK [ブラック]", "cash": -3240, "rdiff": 280, "note": "", "group": "残り74件"}, {"rank": 88, "name": "SHARP 加湿空気清浄機 KI-SX70-T ブラウン系", "cash": -3400, "rdiff": 274, "note": "", "group": "残り74件"}, {"rank": 89, "name": "KPH-1026B/K [ブラック]", "cash": -758, "rdiff": 268, "note": "", "group": "残り74件"}, {"rank": 90, "name": "DOSHISHA サーキュライト KCC-A12CM ホワイト", "cash": -3730, "rdiff": 264, "note": "", "group": "残り74件"}, {"rank": 91, "name": "SHURE MV7+ ポッドキャストマイクロホン ブラック MV7+-K", "cash": -1249, "rdiff": 261, "note": "", "group": "残り74件"}, {"rank": 92, "name": "Microsoft Xbox Elite ワイヤレス コントローラー シリーズ 2 FST-00009", "cash": -4342, "rdiff": 250, "note": "", "group": "残り74件"}, {"rank": 93, "name": "Nintendo Switch HAD-S-KABAH [ネオンブルー・ネオンレッド]", "cash": -4580, "rdiff": 249, "note": "", "group": "残り74件"}, {"rank": 94, "name": "Panasonic ビューティ・トワレ CH961SPF パステルアイボリー", "cash": -1679, "rdiff": 246, "note": "", "group": "残り74件"}, {"rank": 97, "name": "Amazon Echo Dot Max (2025年発売) グラファイト", "cash": -5000, "rdiff": 211, "note": "色の厳密確認は未了", "group": "残り74件"}, {"rank": 100, "name": "Nintendo Switch Joy-Con (L)/(R) HAC-A-JAPAA ブルー/ネオンイエロー", "cash": -319, "rdiff": 191, "note": "", "group": "残り74件"}];
+const yen = n => (n == null ? "—" : (n > 0 ? "+" : "") + n.toLocaleString("ja-JP"));
+let key = "rank", dir = 1;
+function render() {
+  const rows = [...C].sort((a, b) => {
+    const x = a[key], y = b[key];
+    if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === "number" ? x - y : x.localeCompare(y, "ja")) * dir || a.rank - b.rank;
+  });
+  document.getElementById("cbody").replaceChildren(...rows.map(r => {
+    const tr = document.createElement("tr");
+    const td = (t, c) => { const e = document.createElement("td"); e.className = c || ""; e.textContent = t; return e; };
+    const n = document.createElement("td"); n.className = "name";
+    const a = document.createElement("a");
+    a.href = "https://www.google.com/search?q=" + encodeURIComponent(r.name);
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = r.name || "（ランキングに該当なし）";
+    n.appendChild(a);
+    tr.append(td(r.rank, "num"), n, td(yen(r.rdiff), "num pos"), td(yen(r.cash), "num " + (r.cash < 0 ? "neg" : "pos")), td(r.note, "note"));
+    return tr;
+  }));
+}
+document.querySelectorAll("#ctable th.sortable").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.key;
+  if (k === key) dir = -dir; else { key = k; dir = (k === "cash" || k === "rdiff") ? -1 : 1; }
+  document.querySelectorAll("#ctable th.sortable").forEach(h => h.classList.remove("asc", "desc"));
+  th.classList.add(dir === 1 ? "asc" : "desc");
+  render();
+}));
+document.querySelector('#ctable th[data-key="rank"]').classList.add("asc");
+render();
+</script>
+</body>
+</html>

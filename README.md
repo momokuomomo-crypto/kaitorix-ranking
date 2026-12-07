@@ -4,6 +4,9 @@
 
 公開ページ: https://momokuomomo-crypto.github.io/kaitorix-ranking/
 
+ABC判定ページ: https://momokuomomo-crypto.github.io/kaitorix-ranking/abc.html
+（現金差額で再判定したまとめ。`python3 build_abc.py final-100-abc-YYYYMMDD.md ranking-100-YYYYMMDD.md` で作り直せる）
+
 ## 更新のしかた
 
 ```
