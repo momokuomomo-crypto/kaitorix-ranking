@@ -153,7 +153,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <nav><a class="cur" href="./">差額ランキング TOP100</a><a href="abc.html">ABC判定 TOP100</a><a href="abc-rest.html">ABC判定 残り＋新規入り</a><a href="store-research.html">店舗仕入れ候補</a></nav>
+  <nav><a class="cur" href="./">差額ランキング TOP100</a><a href="abc.html">ABC判定 TOP100</a><a href="abc-rest.html">ABC判定 残り＋新規入り</a><a href="abc-new-20261208.html">新規入り 12/8</a><a href="store-research.html">店舗仕入れ候補</a></nav>
   <h1>買取X 差額ランキング TOP100</h1>
   <p class="meta">取得日時: __FETCHED__　出典: <a href="__SOURCE_URL__" target="_blank" rel="noopener">__SOURCE_LABEL__</a></p>
   <p class="note">差額 = 買取価格 + 予想ポイント還元 − 販売価格（現金だけの差ではない）</p>
