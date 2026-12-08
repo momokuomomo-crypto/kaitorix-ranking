@@ -67,6 +67,53 @@
   td.note { color: var(--muted); font-size: 12px; }
   td.name a { color: inherit; text-decoration: none; }
   td.name a:hover { text-decoration: underline; }
+  /* 一覧 */
+  .list .tools { display: flex; flex-direction: column; gap: 10px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 14px; width: fit-content; max-width: 100%; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chips .lab { font-size: 12px; color: var(--muted); margin-right: 2px; min-width: 3.5em; }
+  .chips button { border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 13px;
+    padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+  .chips button.on { border-color: var(--accent); background: var(--a-bg); color: var(--accent); font-weight: 600; }
+  .chips button .c { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  #q { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--text); max-width: 360px; }
+  ol.rows { list-style: none; margin: 8px 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  ol.rows li { display: grid; grid-template-columns: 2.4em 1fr auto; gap: 10px; align-items: center;
+    padding: 10px 14px; border-bottom: 1px solid var(--line); margin: 0; }
+  ol.rows li:last-child { border-bottom: none; }
+  .pos-n { width: 1.9em; height: 1.9em; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--muted); background: var(--bg); }
+  li:nth-child(-n+3) .pos-n { background: var(--accent); color: #fff; }
+  .mid { min-width: 0; }
+  .mid .nm { font-weight: 600; font-size: 14px; color: inherit; text-decoration: none; display: block;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mid .nm:hover { text-decoration: underline; }
+  .mid .meta2 { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .bd { font-size: 11px; padding: 1px 8px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+  .bd.ga { background: var(--a-bg); color: var(--a); } .bd.gb { background: var(--b-bg); color: var(--b); }
+  .bd.gc, .bd.m { background: var(--c-bg); color: var(--c); } .bd.g保留 { background: var(--c-bg); color: var(--c); }
+  .bd.b { background: var(--b-bg); color: var(--b); } .bd.a { background: var(--a-bg); color: var(--a); }
+  .bd.w { background: color-mix(in srgb, var(--neg) 12%, transparent); color: var(--neg); }
+  .mid details { margin-top: 3px; font-size: 12px; color: var(--muted); }
+  .mid details summary { cursor: pointer; width: fit-content; }
+  .rt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rt .big { font-size: 18px; font-weight: 700; }
+  .rt .big.pos { color: var(--accent); } .rt .big.neg { color: var(--neg); }
+  .rt .lbl { font-size: 11px; color: var(--muted); display: block; }
+  .rt .sm { font-size: 12px; color: var(--muted); }
+  .rt .sm.neg { color: var(--neg); }
+  @media (max-width: 560px) {
+    ol.rows li { grid-template-columns: 2em 1fr; }
+    .rt { grid-column: 2; text-align: left; display: flex; gap: 10px; align-items: baseline; }
+    .rt .lbl { display: inline; }
+    .mid .nm { white-space: normal; }
+  }
 </style>
 </head>
 <body>
@@ -75,6 +122,20 @@
   <h1>買取マッチング：ランキング残り分＋新規入り 40件 ABC判定</h1>
   <div class="meta"><p>調査日: 2026-12-07（ランキング取得 20:51、買取価格 21:00〜21:20、販売価格 21:20〜21:40 JST）</p><p>対象: 20:51時点の差額ランキング（全160行・販売店違いの重複を含む）のうち、TOP100（18:15時点）になかった40商品</p><p>買取価格: 買取X 各商品ページの最高値（最終確認が3日以上前の価格は使っていない）</p><p>販売価格: ランキングの販売元と価格.com掲載の最安値を比べて安い方。Amazonは自動操作で開けないため価格.com掲載分で代替し、在庫は未確認</p></div>
   <div class="cards"><a class="card ga" href="#a"><span class="g">A</span><span class="n">1</span><span class="u">件</span></a><a class="card gb" href="#b"><span class="g">B</span><span class="n">2</span><span class="u">件</span></a><a class="card gc" href="#c"><span class="g">C</span><span class="n">36</span><span class="u">件</span></a></div>
+  <section id="list" class="list">
+  <h2>一覧</h2>
+  <div class="tools">
+    <div class="seg" id="sortSeg">
+      <button data-sort="profit" class="on">ポイント込み利益順</button><button data-sort="cash">現金差額順</button><button data-sort="rank">ランキング順</button>
+    </div>
+    <div class="chips" id="gradeChips"><span class="lab">判定</span></div>
+    <div class="chips" id="storeChips"><span class="lab">販売店</span></div>
+    <input id="q" type="search" placeholder="商品名で絞り込み" autocomplete="off">
+  </div>
+  <p class="sub" id="lcount"></p>
+  <ol class="rows" id="rows"></ol>
+  <p class="sub">利益は「ポイント込み差額」（ポイントは買取Xの予想還元で未確認）。ポイント込みが出ていない商品は現金差額で並べている。詳しい表は下にそのまま残してある。</p>
+</section>
   <section class=""><h2>判定基準</h2><ul><li>A：現金差額（最高買取 − 販売価格）がプラスで、想定送料（小物1,000円／中型1,500円／大型3,000円）を引いても残る。在庫と買取条件が未確認のうちは「A候補（未確定）」</li><li>B：現金だとマイナス（または送料で消える）だが、ポイントを入れるとプラス。ポイントは買取Xの予想還元値で、店のページの表示ポイントは未確認。予想還元は高めに出やすいので、ポイント込みで+500円未満は「実質トントン」としてCにした</li><li>C：それ以外</li><li>除外：大型TV（50インチ以上）・冷蔵庫級の大型家電は0件（43インチTV・除湿機・オーブンレンジは大型送料3,000円で計算）</li></ul></section>
 <section class="conclusion"><h2>結論</h2><ul><li><b>A候補：1件</b>（#4 Surface Laptop Studio 2）※買取価格が1社だけ突出しているので誤掲載の可能性が高い。未確定</li><li><b>B：2件</b>（#57 布団乾燥機、#70 iPhone 18 Pro バーガンディ）どちらもポイント込みで+1,000円前後と薄い</li><li><b>C：36件</b>（うち4件は現金ではプラスだが送料で消える）</li><li><b>判定保留：1件</b>（#160 BEYBLADE X UX-15。Amazonの販売価格が分からない）</li><li><b>「確実に儲かるもの」は今回も0件。</b> ランキングの差額はほとんどがポイント込みの数百円で、現金では全部マイナスか送料で消える</li></ul></section>
 <section class=""><h2>注意点（全体）</h2><ul><li>Amazon.co.jpはブラウザ拡張の安全制限で開けず、Amazonの価格・在庫は価格.com経由のみ。</li><li>楽天ポイントはアカウントごとの倍率（SPU・Super DEALなど）で変わる。B判定のポイントは買取Xの予想値で、自分の画面では違うことがある。</li><li>買取価格は日々変わるので、買う直前にもう一度確認が必要。</li><li>買取店が1社だけ、または1社だけが突出して高い商品（#4・#52・#125・#128・#141・#158）は、その1社の価格が実際に通るか要確認。</li></ul></section>
@@ -139,6 +200,69 @@ document.querySelectorAll("table.stable").forEach(table => {
     tbody.replaceChildren(...rows);
   }));
 });
+
+// ---- 一覧（並べ替え・絞り込み） ----
+const L = [{"rank": 4, "name": "Microsoft Surface Laptop Studio 2 EP2-19211 [プラチナ]", "grade": "A", "buy": 553200, "sale": 528000, "pt": null, "cash": 25200, "ptdiff": null, "seller": "jetdream（楽天・価格.com掲載）", "note": "買取は3社だけで、携帯空間の553,200が突出（2番手アバウテック267,000）。買取価格の誤掲載の可能性あり。jetdreamの在庫未確認", "shipgone": false, "store": "楽天", "badges": [["未確定", "a"], ["買取1社・突出", "w"], ["在庫未確認", "m"]], "profit": 25200}, {"rank": 57, "name": "三菱電機 布団乾燥機 ぽかサラPlus AD-PS70BB", "grade": "B", "buy": 15000, "sale": 15528, "pt": 1551, "cash": -528, "ptdiff": 1023, "seller": "ECJOY!楽天市場店", "note": "中型送料1,500円を引くとポイント込みでも−477円。楽天の倍率次第", "shipgone": false, "store": "楽天", "badges": [], "profit": 1023}, {"rank": 70, "name": "iPhone 18 Pro 256GB バーガンディ MJR74J/A SIMフリー", "grade": "B", "buy": 213000, "sale": 230790, "pt": 18462, "cash": -17790, "ptdiff": 672, "seller": "ヨドバシ", "note": "ポイントはヨドバシ8%想定の予想値。Apple製品はポイント率が低いことがあり要確認。価格.com最安はディーライズ230,040円（ポイントなし）", "shipgone": false, "store": "その他", "badges": [], "profit": 672}, {"rank": 74, "name": "AQUOS XLED 4T-C43GP2 [43インチ]", "grade": "C", "buy": 103000, "sale": 99980, "pt": null, "cash": 3020, "ptdiff": null, "seller": "murauchi.co.jp（Yahoo!）", "note": "43インチは大型送料3,000円で残り+20円。買取は2社だけ", "shipgone": true, "store": "Yahoo!", "badges": [["送料で消える", "w"]], "profit": 3020}, {"rank": 125, "name": "MIZUNO ゴルフボール RB TOUR X 1ダース ホワイト", "grade": "C", "buy": 1200, "sale": 1180, "pt": null, "cash": 20, "ptdiff": null, "seller": "ヨドバシ", "note": "小物送料1,000円で消える。入数違いの可能性あり", "shipgone": true, "store": "その他", "badges": [["送料で消える", "w"]], "profit": 20}, {"rank": 128, "name": "BEYBLADE X BX-54 ブースター ジークスペリオン 0-70LP", "grade": "C", "buy": 1600, "sale": 1580, "pt": null, "cash": 20, "ptdiff": null, "seller": "楽天", "note": "小物送料1,000円で消える。買取は1社だけ", "shipgone": true, "store": "楽天", "badges": [["送料で消える", "w"], ["買取1社・突出", "w"]], "profit": 20}, {"rank": 159, "name": "BEYBLADE X CX-20 カスタマイズセットC", "grade": "C", "buy": 6500, "sale": 6280, "pt": null, "cash": 220, "ptdiff": null, "seller": "Amazon（入荷検知）", "note": "でじたみん Yahoo!店の価格で+220円、送料で消える。Amazonが定価6,600円なら−100円", "shipgone": true, "store": "Amazon", "badges": [["送料で消える", "w"]], "profit": 220}, {"rank": 160, "name": "BEYBLADE X UX-15 シャークスケイルデッキセット", "grade": "保留", "buy": 7000, "sale": null, "pt": null, "cash": null, "ptdiff": null, "seller": "Amazon（入荷検知）", "note": "Amazonが17:15に入荷を検知。Amazonの販売価格と定価を確認できず（価格.comの最安は転売価格の15,462円）。TOMIYA富屋の8,200円は73日前なので使っていない。買う前に自分のブラウザでAmazonの価格と在庫を確認する必要あり", "shipgone": false, "store": "Amazon", "badges": [], "profit": null}, {"rank": 16, "name": "SONY PS5 DualSense GTA VI リミテッド ホワイト CFI-ZCT2JZI", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -1880, "ptdiff": null, "seller": "Amazon", "note": "Amazon価格は未確認", "shipgone": false, "store": "Amazon", "badges": [["在庫未確認", "m"]], "profit": -1880}, {"rank": 52, "name": "GARMIN CIRQA Smart Band S-M Black", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -800, "ptdiff": null, "seller": "Amazon", "note": "買取は2社だけで買取ソムリエが突出（2番手は森森13,900）", "shipgone": false, "store": "Amazon", "badges": [["買取1社・突出", "w"]], "profit": -800}, {"rank": 104, "name": "バンダイ Tamagotchi Paradise White Glacier", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -624, "ptdiff": null, "seller": "Amazon", "note": "", "shipgone": false, "store": "Amazon", "badges": [], "profit": -624}, {"rank": 110, "name": "FUJIFILM instax mini 13 チェキ [キャンディーピンク]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -1300, "ptdiff": null, "seller": "ヨドバシ", "note": "", "shipgone": false, "store": "その他", "badges": [], "profit": -1300}, {"rank": 123, "name": "Nintendo Switch Joy-Con (L)/(R) パステルパープル/パステルグリーン", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -319, "ptdiff": null, "seller": "Amazon", "note": "", "shipgone": false, "store": "Amazon", "badges": [], "profit": -319}, {"rank": 124, "name": "Takara Tomy Pokemon 30th Welcome Back! Pikachu 1/1", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -680, "ptdiff": null, "seller": "エディオン 楽天市場店", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -680}, {"rank": 126, "name": "任天堂 Nintendo Switch 2 Proコントローラー BEE-A-FSSKA", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -300, "ptdiff": null, "seller": "Joshin（楽天）", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -300}, {"rank": 127, "name": "Dyson Corrale HS07 BCBN [コッパー/ブライトニッケル]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -444, "ptdiff": null, "seller": "ディーライズQoo10店", "note": "", "shipgone": false, "store": "Qoo10", "badges": [], "profit": -444}, {"rank": 129, "name": "牧場物語 レッツ！風のグランドバザール Nintendo Switch 2 Edition", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -268, "ptdiff": null, "seller": "楽天ブックス", "note": "ドラゴンモバイル4,500円は3日前の価格なので使っていない", "shipgone": false, "store": "楽天", "badges": [["古い高値あり", "m"]], "profit": -268}, {"rank": 130, "name": "ゼルダの伝説 ブレス オブ ザ ワイルド Nintendo Switch 2 Edition", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -481, "ptdiff": null, "seller": "楽天ブックス", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -481}, {"rank": 131, "name": "SEGA 龍が如く0 誓いの場所 Directors Cut [Switch 2]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -204, "ptdiff": null, "seller": "楽天ブックス", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -204}, {"rank": 132, "name": "Dyson 掃除機 V8 Cyclone SV55 FF BK2", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -5779, "ptdiff": null, "seller": "Dyson公式 楽天市場店", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -5779}, {"rank": 134, "name": "タカラトミー ぷにるんず ぷにすたる ぷれみあむ", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -612, "ptdiff": null, "seller": "エディオン 楽天市場店", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -612}, {"rank": 136, "name": "東芝 電子レンジ 石窯ドーム ER-D100A(H)", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -10500, "ptdiff": null, "seller": "楽天スーパーDEALSHOP", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -10500}, {"rank": 137, "name": "Nintendo ドンキーコング バナンザ [Switch 2]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -900, "ptdiff": null, "seller": "Amazon", "note": "Amazon価格は未確認", "shipgone": false, "store": "Amazon", "badges": [["在庫未確認", "m"]], "profit": -900}, {"rank": 140, "name": "SHARP 除湿機 CV-U190-W", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -1598, "ptdiff": null, "seller": "ヨドバシ", "note": "", "shipgone": false, "store": "その他", "badges": [], "profit": -1598}, {"rank": 141, "name": "GoPro HERO9 BLACK 限定バンドル CHDRB-901-FW", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -1190, "ptdiff": null, "seller": "ECJOY!楽天市場店", "note": "買取は1社だけ", "shipgone": false, "store": "楽天", "badges": [["買取1社・突出", "w"]], "profit": -1190}, {"rank": 142, "name": "ゼルダの伝説 ティアーズ オブ ザ キングダム Nintendo Switch 2 Edition", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -535, "ptdiff": null, "seller": "楽天ブックス", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -535}, {"rank": 143, "name": "FUJIFILM instax WIDE フィルム 1パック(10枚入)", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -50, "ptdiff": null, "seller": "Yahoo!", "note": "", "shipgone": false, "store": "Yahoo!", "badges": [], "profit": -50}, {"rank": 144, "name": "任天堂 リングフィット アドベンチャー HAC-R-AL3PA", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -600, "ptdiff": null, "seller": "Joshin（楽天）", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -600}, {"rank": 145, "name": "Kindle Colorsoft シグニチャーエディション 16GB (2025年)", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -1880, "ptdiff": null, "seller": "Joshin web（Yahoo!）", "note": "価格.comに掲載なし", "shipgone": false, "store": "Yahoo!", "badges": [], "profit": -1880}, {"rank": 146, "name": "XGIMI プロジェクタ Nova Cloud Ash", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -910, "ptdiff": null, "seller": "ヨドバシ", "note": "", "shipgone": false, "store": "その他", "badges": [], "profit": -910}, {"rank": 147, "name": "Apple Watch Series 12 GPS 42mm スペースグレイ/ネイビー M/L MJE94X/A", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -16540, "ptdiff": null, "seller": "Amazon", "note": "Amazon価格は未確認。価格.comは掲載5件のみ", "shipgone": false, "store": "Amazon", "badges": [["在庫未確認", "m"]], "profit": -16540}, {"rank": 148, "name": "SHARP 除菌脱臭機 DY-S01", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -964, "ptdiff": null, "seller": "Amazon", "note": "", "shipgone": false, "store": "Amazon", "badges": [], "profit": -964}, {"rank": 150, "name": "Panasonic ベビーモニター KX-HC750-W", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -4918, "ptdiff": null, "seller": "Amazon", "note": "Amazonは26,000円", "shipgone": false, "store": "Amazon", "badges": [], "profit": -4918}, {"rank": 151, "name": "任天堂 リズム天国 ミラクルスターズ [Switch]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -581, "ptdiff": null, "seller": "Joshin（楽天）", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -581}, {"rank": 152, "name": "Apple Pencil Pro MX2D3ZA/A", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -800, "ptdiff": null, "seller": "Amazon", "note": "", "shipgone": false, "store": "Amazon", "badges": [], "profit": -800}, {"rank": 153, "name": "東芝 圧力IHジャー炊飯器 RC-6PXV-W", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -4670, "ptdiff": null, "seller": "楽天スーパーDEALSHOP", "note": "", "shipgone": false, "store": "楽天", "badges": [], "profit": -4670}, {"rank": 154, "name": "audio-technica ATH-GL3 WH", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -896, "ptdiff": null, "seller": "au PAY", "note": "", "shipgone": false, "store": "その他", "badges": [], "profit": -896}, {"rank": 155, "name": "FUJIFILM 写ルンです シンプルエース 27枚撮り 2025年モデル", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -380, "ptdiff": null, "seller": "ヨドバシ", "note": "", "shipgone": false, "store": "その他", "badges": [], "profit": -380}, {"rank": 156, "name": "SONY INZONE H5 WH-G500 [ブラック]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -2650, "ptdiff": null, "seller": "Amazon", "note": "", "shipgone": false, "store": "Amazon", "badges": [], "profit": -2650}, {"rank": 158, "name": "SF-DB151 [ホワイト]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -1040, "ptdiff": null, "seller": "ヨドバシ", "note": "買取は1社だけ", "shipgone": false, "store": "その他", "badges": [["買取1社・突出", "w"]], "profit": -1040}];
+const st = { sort: "profit", grade: "すべて", store: "すべて", q: "" };
+try { const sv = JSON.parse(localStorage.getItem("abc-list-" + location.pathname) || "{}"); Object.assign(st, sv, { q: "" }); } catch (e) {}
+function mkChips(id, key, vals) {
+  const box = document.getElementById(id);
+  ["すべて", ...vals].forEach(v => {
+    const b = document.createElement("button");
+    const n = v === "すべて" ? L.length : L.filter(x => x[key] === v).length;
+    b.innerHTML = ""; b.append(v); const c = document.createElement("span"); c.className = "c"; c.textContent = n; b.append(c);
+    b.dataset.v = v;
+    b.addEventListener("click", () => { st[key] = v; save(); drawList(); });
+    box.append(b);
+  });
+}
+const grades = ["A", "B", "C", "保留"].filter(g => L.some(x => x.grade === g));
+const stores = ["Yahoo!", "楽天", "Amazon", "Qoo10", "その他"].filter(s => L.some(x => x.store === s));
+if (!grades.includes(st.grade)) st.grade = "すべて";
+if (!stores.includes(st.store)) st.store = "すべて";
+mkChips("gradeChips", "grade", grades);
+mkChips("storeChips", "store", stores);
+function save() { try { localStorage.setItem("abc-list-" + location.pathname, JSON.stringify({ sort: st.sort, grade: st.grade, store: st.store })); } catch (e) {} }
+document.querySelectorAll("#sortSeg button").forEach(b => b.addEventListener("click", () => { st.sort = b.dataset.sort; save(); drawList(); }));
+document.getElementById("q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); drawList(); });
+function drawList() {
+  document.querySelectorAll("#sortSeg button").forEach(b => b.classList.toggle("on", b.dataset.sort === st.sort));
+  document.querySelectorAll("#gradeChips button").forEach(b => b.classList.toggle("on", b.dataset.v === st.grade));
+  document.querySelectorAll("#storeChips button").forEach(b => b.classList.toggle("on", b.dataset.v === st.store));
+  let rows = L.filter(x => (st.grade === "すべて" || x.grade === st.grade) && (st.store === "すべて" || x.store === st.store)
+    && (!st.q || (x.name + " " + x.seller).toLowerCase().includes(st.q)));
+  const k = st.sort;
+  rows.sort((a, b) => k === "rank" ? a.rank - b.rank
+    : ((b[k] ?? -1e12) - (a[k] ?? -1e12)) || a.rank - b.rank);
+  document.getElementById("lcount").textContent = rows.length + "件表示（全" + L.length + "件）";
+  document.getElementById("rows").replaceChildren(...rows.map((x, i) => {
+    const li = document.createElement("li");
+    const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+    li.append(el("span", "pos-n", String(i + 1)));
+    const mid = el("div", "mid");
+    const a = el("a", "nm", x.name || "（ランキングに該当なし）");
+    a.href = "https://www.google.com/search?q=" + encodeURIComponent(x.name); a.target = "_blank"; a.rel = "noopener";
+    mid.append(a);
+    const m2 = el("div", "meta2");
+    m2.append(el("span", "bd g" + x.grade.toLowerCase(), x.grade === "A" ? "A候補" : x.grade));
+    x.badges.forEach(([t, c]) => m2.append(el("span", "bd " + c, t)));
+    m2.append(el("span", "", "#" + x.rank + "・" + (x.seller || "販売店不明")));
+    if (x.buy != null && x.sale != null) m2.append(el("span", "", "買取 ¥" + x.buy.toLocaleString("ja-JP") + "／販売 ¥" + x.sale.toLocaleString("ja-JP")));
+    mid.append(m2);
+    if (x.note) { const d = el("details"); d.append(el("summary", "", "備考"), el("div", "", x.note)); mid.append(d); }
+    li.append(mid);
+    const rt = el("div", "rt");
+    const useCash = st.sort === "cash" || x.ptdiff == null;
+    const main = useCash ? x.cash : x.ptdiff;
+    rt.append(el("span", "lbl", useCash ? "現金差額" : "ポイント込み"));
+    rt.append(el("span", "big " + (main > 0 ? "pos" : "neg"), yen(main)));
+    if (useCash && x.ptdiff != null) rt.append(el("span", "sm" + (x.ptdiff < 0 ? " neg" : ""), " ポイント込み " + yen(x.ptdiff)));
+    if (!useCash && x.cash != null) rt.append(el("span", "sm" + (x.cash < 0 ? " neg" : ""), " 現金 " + yen(x.cash)));
+    li.append(rt);
+    return li;
+  }));
+}
+drawList();
 </script>
 </body>
 </html>

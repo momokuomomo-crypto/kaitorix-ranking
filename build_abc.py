@@ -117,10 +117,134 @@ def nav_html(cur):
         f'<a{" class=\"cur\"" if h == cur else ""} href="{h}">{l}</a>' for h, l in NAV) + "</nav>"
 
 
+def to_num(s):
+    t = re.sub(r"[,+¥円\s]", "", s or "")
+    t = t.replace("−", "-").replace("－", "-")
+    return int(t) if re.fullmatch(r"-?\d+", t) else None
+
+
+def store_kind(seller):
+    s = seller or ""
+    if re.search(r"Yahoo|ヤフー|イーベスト|ECJOY!$", s) and "楽天" not in s:
+        return "Yahoo!"
+    if "楽天" in s:
+        return "楽天"
+    if "Amazon" in s:
+        return "Amazon"
+    if re.search(r"Qoo10|Q10", s):
+        return "Qoo10"
+    return "その他"
+
+
+def collect_items(sections, by_rank):
+    """A表・B表・送料で消える表・保留表・C一覧から、1商品1件の一覧を作る。"""
+    items, seen = [], set()
+
+    def grade_of(h):
+        if h.startswith("A判定"):
+            return "A"
+        if h.startswith("B判定"):
+            return "B"
+        if "送料で消える" in h:
+            return "C"
+        if h.startswith("判定保留"):
+            return "保留"
+        return None
+
+    for sec in sections:
+        g = grade_of(sec["h"])
+        if not g:
+            continue
+        tl = [l for l in sec["lines"] if l.strip().startswith("|")]
+        if len(tl) < 3:
+            continue
+        head = [c.strip() for c in tl[0].strip().strip("|").split("|")]
+
+        def col(row, *names):
+            for i, h in enumerate(head):
+                if any(h.startswith(n) for n in names) and i < len(row):
+                    return row[i]
+            return ""
+
+        for l in tl[2:]:
+            row = [c.strip() for c in l.strip().strip("|").split("|")]
+            rank = to_num(col(row, "#"))
+            if rank is None or rank in seen:
+                continue
+            seen.add(rank)
+            rr = by_rank.get(rank, {})
+            buy, sale = to_num(col(row, "最高買取")), to_num(col(row, "販売価格"))
+            cash = to_num(col(row, "現金差額"))
+            if cash is None and buy is not None and sale is not None:
+                cash = buy - sale
+            pt = to_num(col(row, "ポイント"))
+            ptdiff = to_num(col(row, "ポイント込差額"))
+            if ptdiff is None and g == "B":
+                m = re.search(r"([-+]?[\d,]+)$", col(row, "ポイント込差額"))
+                ptdiff = to_num(m.group(1)) if m else None
+            seller = col(row, "販売店") or rr.get("seller", "")
+            note = col(row, "備考", "理由")
+            items.append(dict(rank=rank, name=col(row, "商品") or rr.get("name", ""), grade=g,
+                              buy=buy, sale=sale, pt=pt, cash=cash, ptdiff=ptdiff,
+                              seller=seller, note=note, shipgone=("送料で消える" in sec["h"])))
+    for sec in sections:
+        if not sec["h"].startswith("C判定"):
+            continue
+        for line in sec["lines"]:
+            for rank, diff, note in C_ITEM.findall(line):
+                rank = int(rank)
+                if rank in seen:
+                    continue
+                seen.add(rank)
+                rr = by_rank.get(rank, {})
+                m = re.search(r"ポイント込み?([-+][\d,]+)", note or "")
+                items.append(dict(rank=rank, name=rr.get("name", ""), grade="C", buy=None, sale=None, pt=None,
+                                  cash=int(diff.replace(",", "")), ptdiff=to_num(m.group(1)) if m else None,
+                                  seller=rr.get("seller", ""), note=(note or "").strip(), shipgone=False))
+    for it in items:
+        it["store"] = store_kind(it["seller"])
+        n = it["note"]
+        b = []
+        if it["grade"] == "A":
+            b.append(("未確定", "a"))
+        if it["grade"] == "B" and it["store"] == "Yahoo!":
+            b.append(("Yahoo!還元頼み", "b"))
+        if it["shipgone"] or re.search(r"送料.{0,8}(消え|マイナス|−)", n):
+            b.append(("送料で消える", "w"))
+        if re.search(r"突出|1社だけ", n):
+            b.append(("買取1社・突出", "w"))
+        if re.search(r"トントン", n):
+            b.append(("実質トントン", "m"))
+        if re.search(r"Amazon.{0,12}未確認|在庫未確認", n):
+            b.append(("在庫未確認", "m"))
+        if re.search(r"日前の価格", n):
+            b.append(("古い高値あり", "m"))
+        it["badges"] = b
+        it["profit"] = it["ptdiff"] if it["ptdiff"] is not None else it["cash"]
+    return items
+
+
+LIST_HTML = """<section id="list" class="list">
+  <h2>一覧</h2>
+  <div class="tools">
+    <div class="seg" id="sortSeg">
+      <button data-sort="profit" class="on">ポイント込み利益順</button><button data-sort="cash">現金差額順</button><button data-sort="rank">ランキング順</button>
+    </div>
+    <div class="chips" id="gradeChips"><span class="lab">判定</span></div>
+    <div class="chips" id="storeChips"><span class="lab">販売店</span></div>
+    <input id="q" type="search" placeholder="商品名で絞り込み" autocomplete="off">
+  </div>
+  <p class="sub" id="lcount"></p>
+  <ol class="rows" id="rows"></ol>
+  <p class="sub">利益は「ポイント込み差額」（ポイントは買取Xの予想還元で未確認）。ポイント込みが出ていない商品は現金差額で並べている。詳しい表は下にそのまま残してある。</p>
+</section>"""
+
+
 def build(md, ranking_rows, cur="abc.html"):
     title, meta, sections = parse_sections(md)
     by_rank = {r["rank"]: r for r in ranking_rows}
     counts = grade_counts(md)
+    items = collect_items(sections, by_rank)
 
     body = []
     c_rows = []
@@ -175,6 +299,8 @@ def build(md, ranking_rows, cur="abc.html"):
             .replace("__TITLE__", esc(title or "ABC判定"))
             .replace("__META__", "".join(f"<p>{inline(m)}</p>" for m in meta))
             .replace("__CARDS__", cards)
+            .replace("__LIST__", LIST_HTML)
+            .replace("__LDATA__", json.dumps(items, ensure_ascii=False).replace("</", "<\\/"))
             .replace("__BODY__", page_body)
             .replace("__CDATA__", json.dumps(c_rows, ensure_ascii=False).replace("</", "<\\/")))
 
@@ -248,6 +374,53 @@ TEMPLATE = r"""<!DOCTYPE html>
   td.note { color: var(--muted); font-size: 12px; }
   td.name a { color: inherit; text-decoration: none; }
   td.name a:hover { text-decoration: underline; }
+  /* 一覧 */
+  .list .tools { display: flex; flex-direction: column; gap: 10px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 14px; width: fit-content; max-width: 100%; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chips .lab { font-size: 12px; color: var(--muted); margin-right: 2px; min-width: 3.5em; }
+  .chips button { border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 13px;
+    padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+  .chips button.on { border-color: var(--accent); background: var(--a-bg); color: var(--accent); font-weight: 600; }
+  .chips button .c { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  #q { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--text); max-width: 360px; }
+  ol.rows { list-style: none; margin: 8px 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  ol.rows li { display: grid; grid-template-columns: 2.4em 1fr auto; gap: 10px; align-items: center;
+    padding: 10px 14px; border-bottom: 1px solid var(--line); margin: 0; }
+  ol.rows li:last-child { border-bottom: none; }
+  .pos-n { width: 1.9em; height: 1.9em; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--muted); background: var(--bg); }
+  li:nth-child(-n+3) .pos-n { background: var(--accent); color: #fff; }
+  .mid { min-width: 0; }
+  .mid .nm { font-weight: 600; font-size: 14px; color: inherit; text-decoration: none; display: block;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mid .nm:hover { text-decoration: underline; }
+  .mid .meta2 { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .bd { font-size: 11px; padding: 1px 8px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+  .bd.ga { background: var(--a-bg); color: var(--a); } .bd.gb { background: var(--b-bg); color: var(--b); }
+  .bd.gc, .bd.m { background: var(--c-bg); color: var(--c); } .bd.g保留 { background: var(--c-bg); color: var(--c); }
+  .bd.b { background: var(--b-bg); color: var(--b); } .bd.a { background: var(--a-bg); color: var(--a); }
+  .bd.w { background: color-mix(in srgb, var(--neg) 12%, transparent); color: var(--neg); }
+  .mid details { margin-top: 3px; font-size: 12px; color: var(--muted); }
+  .mid details summary { cursor: pointer; width: fit-content; }
+  .rt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rt .big { font-size: 18px; font-weight: 700; }
+  .rt .big.pos { color: var(--accent); } .rt .big.neg { color: var(--neg); }
+  .rt .lbl { font-size: 11px; color: var(--muted); display: block; }
+  .rt .sm { font-size: 12px; color: var(--muted); }
+  .rt .sm.neg { color: var(--neg); }
+  @media (max-width: 560px) {
+    ol.rows li { grid-template-columns: 2em 1fr; }
+    .rt { grid-column: 2; text-align: left; display: flex; gap: 10px; align-items: baseline; }
+    .rt .lbl { display: inline; }
+    .mid .nm { white-space: normal; }
+  }
 </style>
 </head>
 <body>
@@ -256,6 +429,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <h1>__TITLE__</h1>
   <div class="meta">__META__</div>
   <div class="cards">__CARDS__</div>
+  __LIST__
   __BODY__
 </div>
 <script>
@@ -312,6 +486,69 @@ document.querySelectorAll("table.stable").forEach(table => {
     tbody.replaceChildren(...rows);
   }));
 });
+
+// ---- 一覧（並べ替え・絞り込み） ----
+const L = __LDATA__;
+const st = { sort: "profit", grade: "すべて", store: "すべて", q: "" };
+try { const sv = JSON.parse(localStorage.getItem("abc-list-" + location.pathname) || "{}"); Object.assign(st, sv, { q: "" }); } catch (e) {}
+function mkChips(id, key, vals) {
+  const box = document.getElementById(id);
+  ["すべて", ...vals].forEach(v => {
+    const b = document.createElement("button");
+    const n = v === "すべて" ? L.length : L.filter(x => x[key] === v).length;
+    b.innerHTML = ""; b.append(v); const c = document.createElement("span"); c.className = "c"; c.textContent = n; b.append(c);
+    b.dataset.v = v;
+    b.addEventListener("click", () => { st[key] = v; save(); drawList(); });
+    box.append(b);
+  });
+}
+const grades = ["A", "B", "C", "保留"].filter(g => L.some(x => x.grade === g));
+const stores = ["Yahoo!", "楽天", "Amazon", "Qoo10", "その他"].filter(s => L.some(x => x.store === s));
+if (!grades.includes(st.grade)) st.grade = "すべて";
+if (!stores.includes(st.store)) st.store = "すべて";
+mkChips("gradeChips", "grade", grades);
+mkChips("storeChips", "store", stores);
+function save() { try { localStorage.setItem("abc-list-" + location.pathname, JSON.stringify({ sort: st.sort, grade: st.grade, store: st.store })); } catch (e) {} }
+document.querySelectorAll("#sortSeg button").forEach(b => b.addEventListener("click", () => { st.sort = b.dataset.sort; save(); drawList(); }));
+document.getElementById("q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); drawList(); });
+function drawList() {
+  document.querySelectorAll("#sortSeg button").forEach(b => b.classList.toggle("on", b.dataset.sort === st.sort));
+  document.querySelectorAll("#gradeChips button").forEach(b => b.classList.toggle("on", b.dataset.v === st.grade));
+  document.querySelectorAll("#storeChips button").forEach(b => b.classList.toggle("on", b.dataset.v === st.store));
+  let rows = L.filter(x => (st.grade === "すべて" || x.grade === st.grade) && (st.store === "すべて" || x.store === st.store)
+    && (!st.q || (x.name + " " + x.seller).toLowerCase().includes(st.q)));
+  const k = st.sort;
+  rows.sort((a, b) => k === "rank" ? a.rank - b.rank
+    : ((b[k] ?? -1e12) - (a[k] ?? -1e12)) || a.rank - b.rank);
+  document.getElementById("lcount").textContent = rows.length + "件表示（全" + L.length + "件）";
+  document.getElementById("rows").replaceChildren(...rows.map((x, i) => {
+    const li = document.createElement("li");
+    const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+    li.append(el("span", "pos-n", String(i + 1)));
+    const mid = el("div", "mid");
+    const a = el("a", "nm", x.name || "（ランキングに該当なし）");
+    a.href = "https://www.google.com/search?q=" + encodeURIComponent(x.name); a.target = "_blank"; a.rel = "noopener";
+    mid.append(a);
+    const m2 = el("div", "meta2");
+    m2.append(el("span", "bd g" + x.grade.toLowerCase(), x.grade === "A" ? "A候補" : x.grade));
+    x.badges.forEach(([t, c]) => m2.append(el("span", "bd " + c, t)));
+    m2.append(el("span", "", "#" + x.rank + "・" + (x.seller || "販売店不明")));
+    if (x.buy != null && x.sale != null) m2.append(el("span", "", "買取 ¥" + x.buy.toLocaleString("ja-JP") + "／販売 ¥" + x.sale.toLocaleString("ja-JP")));
+    mid.append(m2);
+    if (x.note) { const d = el("details"); d.append(el("summary", "", "備考"), el("div", "", x.note)); mid.append(d); }
+    li.append(mid);
+    const rt = el("div", "rt");
+    const useCash = st.sort === "cash" || x.ptdiff == null;
+    const main = useCash ? x.cash : x.ptdiff;
+    rt.append(el("span", "lbl", useCash ? "現金差額" : "ポイント込み"));
+    rt.append(el("span", "big " + (main > 0 ? "pos" : "neg"), yen(main)));
+    if (useCash && x.ptdiff != null) rt.append(el("span", "sm" + (x.ptdiff < 0 ? " neg" : ""), " ポイント込み " + yen(x.ptdiff)));
+    if (!useCash && x.cash != null) rt.append(el("span", "sm" + (x.cash < 0 ? " neg" : ""), " 現金 " + yen(x.cash)));
+    li.append(rt);
+    return li;
+  }));
+}
+drawList();
 </script>
 </body>
 </html>
