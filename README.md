@@ -13,6 +13,9 @@ ABC判定（ランキング残り分＋新規入り）: https://momokuomomo-cryp
 ABC判定（新規入り 12/8）: https://momokuomomo-crypto.github.io/kaitorix-ranking/abc-new-20261208.html
 （`python3 build_abc.py final-new-abc-20261208.md ranking-new-20261208.md -o abc-new-20261208.html`）
 
+ABC判定（新規入り 12/9）: https://momokuomomo-crypto.github.io/kaitorix-ranking/abc-new-20261209.html
+（`python3 build_abc.py final-new-abc-20261209.md ranking-new-20261209.md -o abc-new-20261209.html`）
+
 店舗仕入れ候補リスト: https://momokuomomo-crypto.github.io/kaitorix-ranking/store-research.html
 （商品は `data/store-items.json` を書き換えるだけで追加・更新できる。コードの変更は不要。項目の説明はファイル先頭の `_説明` に書いてある。定価は買取Xの「買取率」（メーカー定価に対する割合）から 買取価格 ÷ 買取率 で逆算できる）
 

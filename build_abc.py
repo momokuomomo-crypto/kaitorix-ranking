@@ -109,7 +109,7 @@ def grade_counts(md):
     return counts
 
 
-NAV = [('./', '差額ランキング TOP100'), ('abc.html', 'ABC判定 TOP100'), ('abc-rest.html', 'ABC判定 残り＋新規入り'), ('abc-new-20261208.html', '新規入り 12/8'), ('store-research.html', '店舗仕入れ候補')]
+NAV = [('./', '差額ランキング TOP100'), ('abc.html', 'ABC判定 TOP100'), ('abc-rest.html', 'ABC判定 残り＋新規入り'), ('abc-new-20261208.html', '新規入り 12/8'), ('abc-new-20261209.html', '新規入り 12/9'), ('store-research.html', '店舗仕入れ候補')]
 
 
 def nav_html(cur):

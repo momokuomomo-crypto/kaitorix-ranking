@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>買取マッチング：ランキング新規入り 23件 ABC判定</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #fff; --text: #1d1d1f; --muted: #6b6b70; --line: #e4e4e0;
+    --accent: #0a7d4f; --head: #fafaf8; --neg: #b3261e;
+    --a: #0a7d4f; --a-bg: #e8f5ee; --b: #9a6700; --b-bg: #fdf4dc; --c: #6b6b70; --c-bg: #efefec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151517; --card: #1e1e21; --text: #ececee; --muted: #9a9aa2; --line: #2e2e33;
+      --accent: #3ccf8e; --head: #232327; --neg: #ff8a80;
+      --a: #3ccf8e; --a-bg: #1c2b24; --b: #e3b341; --b-bg: #2d2615; --c: #9a9aa2; --c-bg: #26262a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    font-size: 14px; line-height: 1.6; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; padding: 4px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; width: fit-content; max-width: 100%; }
+  nav a { padding: 6px 14px; border-radius: 7px; font-size: 14px; color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--text); background: var(--bg); }
+  nav a.cur { color: #fff; background: var(--accent); font-weight: 600; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .meta p { margin: 0; color: var(--muted); font-size: 12px; }
+  .cards { display: flex; gap: 10px; margin: 16px 0 8px; flex-wrap: wrap; }
+  .card { flex: 1 1 120px; display: flex; align-items: baseline; gap: 8px; padding: 12px 16px;
+    border-radius: 10px; text-decoration: none; color: inherit; border: 1px solid var(--line); background: var(--card); }
+  .card .g { font-weight: 700; font-size: 16px; width: 1.6em; height: 1.6em; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; }
+  .card .n { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card .u { color: var(--muted); }
+  .ga .g { background: var(--a-bg); color: var(--a); }
+  .gb .g { background: var(--b-bg); color: var(--b); }
+  .gc .g { background: var(--c-bg); color: var(--c); }
+  section { margin-top: 28px; }
+  h2 { font-size: 16px; margin: 0 0 8px; padding-left: 10px; border-left: 4px solid var(--line); }
+  .grade-a h2 { border-color: var(--a); }
+  .grade-b h2 { border-color: var(--b); }
+  #c h2 { border-color: var(--c); }
+  .conclusion { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .conclusion h2 { border: none; padding: 0; }
+  .addendum { background: var(--b-bg); border-radius: 10px; padding: 14px 16px; }
+  .addendum h2 { border: none; padding: 0; }
+  ul { margin: 0; padding-left: 1.3em; }
+  li { margin: 2px 0; }
+  p { margin: 6px 0; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--head); font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.pos { color: var(--accent); font-weight: 600; }
+  td.neg { color: var(--neg); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable::after { content: " ↕"; opacity: .35; }
+  th.asc::after { content: " ↑"; opacity: 1; }
+  th.desc::after { content: " ↓"; opacity: 1; }
+  td.note { color: var(--muted); font-size: 12px; }
+  td.name a { color: inherit; text-decoration: none; }
+  td.name a:hover { text-decoration: underline; }
+  /* 一覧 */
+  .list .tools { display: flex; flex-direction: column; gap: 10px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 14px; width: fit-content; max-width: 100%; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chips .lab { font-size: 12px; color: var(--muted); margin-right: 2px; min-width: 3.5em; }
+  .chips button { border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 13px;
+    padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+  .chips button.on { border-color: var(--accent); background: var(--a-bg); color: var(--accent); font-weight: 600; }
+  .chips button .c { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  #q { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--text); max-width: 360px; }
+  ol.rows { list-style: none; margin: 8px 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  ol.rows li { display: grid; grid-template-columns: 2.4em 1fr auto; gap: 10px; align-items: center;
+    padding: 10px 14px; border-bottom: 1px solid var(--line); margin: 0; }
+  ol.rows li:last-child { border-bottom: none; }
+  .pos-n { width: 1.9em; height: 1.9em; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--muted); background: var(--bg); }
+  li:nth-child(-n+3) .pos-n { background: var(--accent); color: #fff; }
+  .mid { min-width: 0; }
+  .mid .nm { font-weight: 600; font-size: 14px; color: inherit; text-decoration: none; display: block;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mid .nm:hover { text-decoration: underline; }
+  .mid .meta2 { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .bd { font-size: 11px; padding: 1px 8px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+  .bd.ga { background: var(--a-bg); color: var(--a); } .bd.gb { background: var(--b-bg); color: var(--b); }
+  .bd.gc, .bd.m { background: var(--c-bg); color: var(--c); } .bd.g保留 { background: var(--c-bg); color: var(--c); }
+  .bd.b { background: var(--b-bg); color: var(--b); } .bd.a { background: var(--a-bg); color: var(--a); }
+  .bd.w { background: color-mix(in srgb, var(--neg) 12%, transparent); color: var(--neg); }
+  .mid details { margin-top: 3px; font-size: 12px; color: var(--muted); }
+  .mid details summary { cursor: pointer; width: fit-content; }
+  .rt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rt .big { font-size: 18px; font-weight: 700; }
+  .rt .big.pos { color: var(--accent); } .rt .big.neg { color: var(--neg); }
+  .rt .lbl { font-size: 11px; color: var(--muted); display: block; }
+  .rt .sm { font-size: 12px; color: var(--muted); }
+  .rt .sm.neg { color: var(--neg); }
+  @media (max-width: 560px) {
+    ol.rows li { grid-template-columns: 2em 1fr; }
+    .rt { grid-column: 2; text-align: left; display: flex; gap: 10px; align-items: baseline; }
+    .rt .lbl { display: inline; }
+    .mid .nm { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="./">差額ランキング TOP100</a><a href="abc.html">ABC判定 TOP100</a><a href="abc-rest.html">ABC判定 残り＋新規入り</a><a href="abc-new-20261208.html">新規入り 12/8</a><a class="cur" href="abc-new-20261209.html">新規入り 12/9</a><a href="store-research.html">店舗仕入れ候補</a></nav>
+  <h1>買取マッチング：ランキング新規入り 23件 ABC判定</h1>
+  <div class="meta"><p>調査日: 2026-12-09（ランキング取得 08:48、買取価格 08:50〜08:55、販売価格 08:55〜09:00 JST）</p><p>対象: 12/9 08:48時点の差額ランキング（全141行・販売店違いの重複を含む）のうち、12/7のTOP100・残り分40件、12/8朝の新規入り119件のどれにもなかった23商品</p><p>買取価格: 買取X 各商品ページの最高値（最終確認が3日以上前の価格は使っていない）</p><p>販売価格: ランキングの販売元と価格.com掲載の最安値を比べて安い方。Amazonは自動操作で開けないため価格.com掲載分で代替し、在庫は未確認</p></div>
+  <div class="cards"><a class="card ga" href="#a"><span class="g">A</span><span class="n">1</span><span class="u">件</span></a><a class="card gb" href="#b"><span class="g">B</span><span class="n">6</span><span class="u">件</span></a><a class="card gc" href="#c"><span class="g">C</span><span class="n">16</span><span class="u">件</span></a></div>
+  <section id="list" class="list">
+  <h2>一覧</h2>
+  <div class="tools">
+    <div class="seg" id="sortSeg">
+      <button data-sort="profit" class="on">ポイント込み利益順</button><button data-sort="cash">現金差額順</button><button data-sort="rank">ランキング順</button>
+    </div>
+    <div class="chips" id="gradeChips"><span class="lab">判定</span></div>
+    <div class="chips" id="storeChips"><span class="lab">販売店</span></div>
+    <input id="q" type="search" placeholder="商品名で絞り込み" autocomplete="off">
+  </div>
+  <p class="sub" id="lcount"></p>
+  <ol class="rows" id="rows"></ol>
+  <p class="sub">利益は「ポイント込み差額」（ポイントは買取Xの予想還元で未確認）。ポイント込みが出ていない商品は現金差額で並べている。詳しい表は下にそのまま残してある。</p>
+</section>
+  <section class=""><h2>判定基準</h2><ul><li>A：現金差額（最高買取 − 販売価格）がプラスで、想定送料（小物1,000円／中型1,500円／大型3,000円）を引いても残る。在庫と買取条件が未確認のうちは「A候補（未確定）」</li><li>B：現金だとマイナス（または送料で消える）だが、ポイントを入れるとプラス。ポイントは買取Xの予想還元値で、店のページの表示ポイントは未確認。予想還元は高めに出やすいので、ポイント込みで+500円未満は「実質トントン」としてCにした</li><li>C：それ以外</li><li>除外：大型TV（50インチ以上）・冷蔵庫級の大型家電・スマートクローゼットは新規入りに0件（75/85インチREGZAとスマートクローゼットは調査済み）。オーブンレンジは大型送料3,000円、ガス炊飯器・掃除機・PS4・グラボ・シーリングライトは中型1,500円で計算</li></ul></section>
+<section class="conclusion"><h2>結論</h2><ul><li><b>A候補：1件</b>（#19 リンナイ ガス炊飯器 RR-S100GS(A) 13A：現金 +2,110、中型送料後 +610）※買取は家電市場の1社だけ、販売は価格.com掲載の小さな店。在庫・送料・買取条件が未確認なので未確定</li><li><b>B：6件</b>（#12、#26、#44、#58、#59、#61）全部ポイント頼み。ポイント込みで+500〜+3,800円と薄い</li><li><b>C：16件</b>（うち6件はチェキフィルムで、現金ではプラスだが小物送料で消える）</li><li><b>判定保留：0件</b></li><li><b>「確実に儲かるもの」は今回も0件。</b> 新規入りはゲーム・チェキフィルム・小物家電が中心で、差額はポイント込みの数百円がほとんど</li></ul></section>
+<section class=""><h2>注意点（全体）</h2><ul><li>Amazon.co.jpはブラウザ拡張の安全制限で開けず、Amazonの価格・在庫は価格.com経由のみ（#23・#41・#132はランキングの販売元がAmazonで価格未表示）。</li><li>B判定のポイントは買取Xの予想値。楽天・Yahoo!はアカウントの倍率やキャンペーンで変わるので、自分の画面の「獲得予定ポイント」で確認が必要。</li><li>現金差額は、価格.comの方が安いときは価格.comの最安値で計算している（その店のポイントは未確認なので0扱い）。ポイント込差額はランキングの販売元価格＋予想還元で計算。</li><li>買取価格は日々変わるので、買う直前にもう一度確認が必要。</li><li>買取店が1社だけ、または1社だけが突出して高い商品（#19・#26・#76・#123・#140）は、その1社の価格が実際に通るか要確認。</li><li>買取Xの商品ページは未ログインだと上位の店だけ表示される商品がある（一丁目・ルデヤ・wikiが「—」なのは表示外か取扱なし）。</li></ul></section>
+<section class="grade-a" id="a"><h2>A判定（1件・未確定の候補）</h2><p class="sub">列見出しを押すと並べ替えできる（数字の列は1回目が大きい順）。</p><div class="table-wrap"><table class="stable"><thead><tr><th class="sortable num" data-col="0">#</th><th class="sortable" data-col="1">商品</th><th class="sortable num" data-col="2">JAN</th><th class="sortable num" data-col="3">最高買取</th><th class="sortable num" data-col="4">販売価格</th><th class="sortable" data-col="5">販売店</th><th class="sortable" data-col="6">ポイント</th><th class="sortable num" data-col="7">現金差額</th><th class="sortable num" data-col="8">送料後</th><th class="sortable" data-col="9">備考</th></tr></thead><tbody><tr><td class="num">19</td><td class="">RR-S100GS(A) 13A</td><td class="num">4951309394573</td><td class="num">30,000</td><td class="num">27,890</td><td class="">たね葉（価格.com掲載）</td><td class="">未確認</td><td class="num pos">+2,110</td><td class="num pos">+610</td><td class="">ランキングはＰＣあきんど Qoo10店 28,480円（ポイント854・現金差額 +1,520、送料後 +20）。有効な買取価格は家電市場の1社だけ。リンナイ業務用ガス炊飯器（都市ガス13A用）。たね葉の在庫・送料は未確認。一丁目 —／ルデヤ —／wiki —</td></tr></tbody></table></div></section>
+<section class="grade-b" id="b"><h2>B判定（6件）</h2><p class="sub">列見出しを押すと並べ替えできる（数字の列は1回目が大きい順）。</p><div class="table-wrap"><table class="stable"><thead><tr><th class="sortable num" data-col="0">#</th><th class="sortable" data-col="1">商品</th><th class="sortable num" data-col="2">JAN</th><th class="sortable num" data-col="3">最高買取</th><th class="sortable num" data-col="4">販売価格</th><th class="sortable" data-col="5">販売店</th><th class="sortable num" data-col="6">ポイント（予想）</th><th class="sortable num" data-col="7">現金差額</th><th class="sortable num" data-col="8">ポイント込差額</th><th class="sortable" data-col="9">備考</th></tr></thead><tbody><tr><td class="num">12</td><td class="">TOSHIBA 東芝 石窯ドーム ER-D7000C-K ブラック</td><td class="num">4904530145216</td><td class="num">89,200</td><td class="num">100,538</td><td class="">デンキチWeb Yahoo!店</td><td class="num">15,169</td><td class="num neg">-11,338</td><td class="num pos">+3,831</td><td class="">価格.com最安はエコロトップ 101,980円。大型送料3,000円を引くとポイント込みで+831。一丁目 —／ルデヤ —／wiki 87,000</td></tr><tr><td class="num">26</td><td class="">iPhone 18 Pro 256GB ブラック MJR54J/A SIMフリー</td><td class="num">4549995734140</td><td class="num">213,200</td><td class="num">216,200</td><td class="">らいぶshop Qoo10</td><td class="num">6,486</td><td class="num neg">-3,000</td><td class="num pos">+3,486</td><td class="">買取コレクターズだけ突出（2番手 211,500）。価格.com最安はディーライズ2号店 229,720円。ポイントはQoo10の予想値。小物送料1,000円を引くとポイント込みで+2,486。一丁目 209,000／ルデヤ 209,500／wiki 209,000</td></tr><tr><td class="num">44</td><td class="">ASRock アスロック グラフィックボード Radeon RX 9060 XT Challenger 16G</td><td class="num">4711581491205</td><td class="num">89,000</td><td class="num">97,800</td><td class="">ドスパラ楽天市場店</td><td class="num">9,779</td><td class="num neg">-8,800</td><td class="num pos">+979</td><td class="">価格.comはドスパラ 99,800円の1件だけ。中型送料1,500円を引くとポイント込みで-521。一丁目 86,500／ルデヤ —／wiki 89,000</td></tr><tr><td class="num">58</td><td class="">LEGO レゴ スター・ウォーズ R2-D2 75379 /</td><td class="num">5702017584379</td><td class="num">9,000</td><td class="num">10,214</td><td class="">楽天ブックス</td><td class="num">1,840</td><td class="num neg">-1,214</td><td class="num pos">+626</td><td class="">買取は2社だけ。価格.com最安は楽天ブックス 11,104円。小物送料1,000円を引くとポイント込みで-374。一丁目 —／ルデヤ —／wiki 9,000</td></tr><tr><td class="num">59</td><td class="">SONY PlayStation 4 ジェット・ブラック 500GB (CUH-2200AB01)</td><td class="num">4948872414647</td><td class="num">36,200</td><td class="num">39,535</td><td class="">ECJOY!楽天市場店</td><td class="num">3,949</td><td class="num neg">-3,335</td><td class="num pos">+614</td><td class="">買取商店 37,000円は35日前の価格なので使っていない。価格.comの新品最安は月光堂 45,000円。中型送料1,500円を引くとポイント込みで-886。一丁目 —／ルデヤ 36,200／wiki —</td></tr><tr><td class="num">61</td><td class="">Canon 自動撮影デジタルカメラ PowerShot PICK PS PICK(BK) ブラック</td><td class="num">4549292179552</td><td class="num">16,100</td><td class="num">17,233</td><td class="">ECJOY!楽天市場店</td><td class="num">1,716</td><td class="num neg">-1,133</td><td class="num pos">+583</td><td class="">価格.com最安は秋葉原 アウトレットプラザ 17,521円。小物送料1,000円を引くとポイント込みで-417。一丁目 16,000／ルデヤ —／wiki —</td></tr></tbody></table></div></section>
+<section class=""><h2>現金差額はプラスだが送料で消えるもの（C扱い）</h2><p class="sub">列見出しを押すと並べ替えできる（数字の列は1回目が大きい順）。</p><div class="table-wrap"><table class="stable"><thead><tr><th class="sortable num" data-col="0">#</th><th class="sortable" data-col="1">商品</th><th class="sortable num" data-col="2">最高買取</th><th class="sortable num" data-col="3">販売価格</th><th class="sortable num" data-col="4">現金差額</th><th class="sortable" data-col="5">理由</th></tr></thead><tbody><tr><td class="num">68</td><td class="">FUJIFILM (富士フィルム) INSTAX MINI SPRINKLES WW 1 [チェキ instax mini 専用フィルム SPRINKLES（スプリンクルズ） 10枚入り]</td><td class="num">1,520</td><td class="num">1,100</td><td class="num pos">+420</td><td class="">チェキフィルム1パック。小物送料1,000円で消える（まとめて送れば1個あたりの送料は下がる）。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+453で実質トントン</td></tr><tr><td class="num">76</td><td class="">INSTAX MINI P-SLIDE WW 1 [チェキ instax mini 専用フィルム PHOTO SLIDE 10枚入り]</td><td class="num">1,450</td><td class="num">1,100</td><td class="num pos">+350</td><td class="">買取達人だけ突出（2番手 1,300）。チェキフィルム1パック。小物送料1,000円で消える（#71はAmazonの同じ商品）。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+383で実質トントン</td></tr><tr><td class="num">79</td><td class="">FUJIFILM (富士フィルム) instax mini 専用フィルム 絵柄入りフレームタイプ ソフトグリッター 10枚入り INSTAX MINI S-GLITTER WW 1</td><td class="num">1,520</td><td class="num">1,200</td><td class="num pos">+320</td><td class="">チェキフィルム1パック。小物送料1,000円で消える。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+356で実質トントン</td></tr><tr><td class="num">96</td><td class="">FUJIFILM (富士フィルム) チェキフィルム instax mini PASTEL GALAXY</td><td class="num">1,400</td><td class="num">1,200</td><td class="num pos">+200</td><td class="">買取エノキング 1,410円は23日前の価格なので使っていない。小物送料1,000円で消える。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+236で実質トントン</td></tr><tr><td class="num">99</td><td class="">FUJIFILM チェキ フィルム チェキスクエア用フィルム 「instax SQUARE BLACK」 1パック（10枚入）</td><td class="num">1,500</td><td class="num">1,320</td><td class="num pos">+180</td><td class="">チェキスクエアフィルム1パック。小物送料1,000円で消える。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+219で実質トントン</td></tr><tr><td class="num">115</td><td class="">FUJIFILM スクエアフォーマットフィルム INSTAX SQUARE INSTAX SQUARE WW 1(10枚入)</td><td class="num">1,300</td><td class="num">1,210</td><td class="num pos">+90</td><td class="">チェキスクエアフィルム1パック。小物送料1,000円で消える。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+126で実質トントン</td></tr></tbody></table></div></section>
+<section class=""><h2>判定保留（0件）</h2><p>なし。</p></section>
+<section id="c"><h2>C判定（上記以外の全件・抜粋ではなく全数）</h2><p class="sub">10件。列見出しで並べ替えできる。「ランキング差額」は買取Xのポイント込み差額、「現金差額」は今回の調査結果。</p><div class="table-wrap"><table id="ctable"><thead><tr><th class="num sortable" data-key="rank">#</th><th class="sortable" data-key="name">商品</th><th class="num sortable" data-key="rdiff">ランキング差額</th><th class="num sortable" data-key="cash">現金差額</th><th>備考</th></tr></thead><tbody id="cbody"></tbody></table></div><p>（括弧内は現金差額）</p></section>
+<section class=""><h2>現金差額が惜しかったもの（−500円以内）</h2><ul><li>#127 FUJIFILM (富士フィルム) チェキ用絵柄フィルム instax mini マカロン MACARON WW 1：-50（買取 1,600 森森買取/買取商店／販売 1,650 ECカレント Yahoo!）</li></ul></section>
+</div>
+<script>
+const C = [{"rank": 23, "name": "Nintendo Switch 2 Proコントローラー ゼルダの伝説 40周年 アニバーサリーエディション (ディスプレイスタンド付き) BEE-A-FSTDA", "cash": -3000, "rdiff": null, "note": "ランキングはAmazon（価格未表示）。販売価格は価格.comの最安", "group": ""}, {"rank": 41, "name": "任天堂 Nintendo Switch Lite ニンテンドースイッチライト ターコイズ", "cash": -1999, "rdiff": null, "note": "ランキングはAmazon（価格未表示）。販売価格は価格.comの最安（レンタル品は除外）", "group": ""}, {"rank": 69, "name": "OM Digital Solutions OM SYSTEM OM-5 Mark II 12-45mm F4.0 PRO レンズキット [ブラック]", "cash": -20380, "rdiff": 439, "note": "ランキングはECカレント Yahoo! 157,973円。ポイント込み+439で実質トントン", "group": ""}, {"rank": 110, "name": "RICOH リコー デジタルカメラ WG-80 ブラック", "cash": -3826, "rdiff": 167, "note": "価格.com最安はダイレクトハンズ 楽天市場店 40,980円。ポイント込み+167で実質トントン", "group": ""}, {"rank": 114, "name": "任天堂 Nintendo Switch Sports Resort [Nintendo Switch 2 専用]", "cash": -527, "rdiff": 130, "note": "ランキングはJoshin web 楽天 6,210円。Amazon価格は価格.com掲載分で在庫未確認。ポイント込み+130で実質トントン", "group": ""}, {"rank": 123, "name": "東芝 VC-PM7A(H) ストームグレー", "cash": -1356, "rdiff": 85, "note": "有効な買取価格は1社だけ。価格.com最安は15,000円。ポイント込み+85で実質トントン", "group": ""}, {"rank": 127, "name": "FUJIFILM (富士フィルム) チェキ用絵柄フィルム instax mini マカロン MACARON WW 1", "cash": -50, "rdiff": 63, "note": "価格.com最安は楽天24 1,798円。ポイント込み+63で実質トントン", "group": ""}, {"rank": 128, "name": "Nintendo Switch ニンテンドーサウンドクロック Alarmo CLO-S-RAAAA", "cash": -1670, "rdiff": 55, "note": "価格.comの12,669円は訳あり品なので使っていない。ポイント込み+55で実質トントン", "group": ""}, {"rank": 132, "name": "カプコン 鬼武者 Way of the Sword [通常版] [PS5]", "cash": -780, "rdiff": null, "note": "ランキングはAmazon（価格未表示）。価格.com掲載のAmazonは7,064円（在庫未確認）", "group": ""}, {"rank": 140, "name": "パルックLEDシーリングライト HH-CL1492A", "cash": -8250, "rdiff": -2831, "note": "有効な買取価格は1社だけ。ランキングはデンキチWeb Yahoo!店 46,095円。ポイント込み-2,831", "group": ""}];
+const yen = n => (n == null ? "—" : (n > 0 ? "+" : "") + n.toLocaleString("ja-JP"));
+let key = "rank", dir = 1;
+function render() {
+  const rows = [...C].sort((a, b) => {
+    const x = a[key], y = b[key];
+    if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === "number" ? x - y : x.localeCompare(y, "ja")) * dir || a.rank - b.rank;
+  });
+  document.getElementById("cbody").replaceChildren(...rows.map(r => {
+    const tr = document.createElement("tr");
+    const td = (t, c) => { const e = document.createElement("td"); e.className = c || ""; e.textContent = t; return e; };
+    const n = document.createElement("td"); n.className = "name";
+    const a = document.createElement("a");
+    a.href = "https://www.google.com/search?q=" + encodeURIComponent(r.name);
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = r.name || "（ランキングに該当なし）";
+    n.appendChild(a);
+    tr.append(td(r.rank, "num"), n, td(yen(r.rdiff), "num pos"), td(yen(r.cash), "num " + (r.cash < 0 ? "neg" : "pos")), td(r.note, "note"));
+    return tr;
+  }));
+}
+document.querySelectorAll("#ctable th.sortable").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.key;
+  if (k === key) dir = -dir; else { key = k; dir = (k === "cash" || k === "rdiff") ? -1 : 1; }
+  document.querySelectorAll("#ctable th.sortable").forEach(h => h.classList.remove("asc", "desc"));
+  th.classList.add(dir === 1 ? "asc" : "desc");
+  render();
+}));
+document.querySelector('#ctable th[data-key="rank"]').classList.add("asc");
+render();
+
+// A表・B表などの静的な表：見出しを押すと並べ替え（数字の列は1回目が大きい順）
+const numOf = s => { const t = s.replace(/[,+¥円\s]/g, ""); return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : null; };
+document.querySelectorAll("table.stable").forEach(table => {
+  const tbody = table.tBodies[0];
+  const orig = [...tbody.rows];
+  let col = null, sdir = 1;
+  table.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => {
+    const c = +th.dataset.col;
+    if (c === col) sdir = -sdir; else { col = c; sdir = th.classList.contains("num") ? -1 : 1; }
+    table.querySelectorAll("th.sortable").forEach(h => h.classList.remove("asc", "desc"));
+    th.classList.add(sdir === 1 ? "asc" : "desc");
+    const rows = [...orig].sort((a, b) => {
+      const x = a.cells[c] ? a.cells[c].textContent.trim() : "", y = b.cells[c] ? b.cells[c].textContent.trim() : "";
+      const nx = numOf(x), ny = numOf(y);
+      if (nx !== null && ny !== null) return (nx - ny) * sdir || orig.indexOf(a) - orig.indexOf(b);
+      if (nx === null && ny !== null) return 1;
+      if (ny === null && nx !== null) return -1;
+      return x.localeCompare(y, "ja") * sdir || orig.indexOf(a) - orig.indexOf(b);
+    });
+    tbody.replaceChildren(...rows);
+  }));
+});
+
+// ---- 一覧（並べ替え・絞り込み） ----
+const L = [{"rank": 19, "name": "RR-S100GS(A) 13A", "grade": "A", "buy": 30000, "sale": 27890, "pt": null, "cash": 2110, "ptdiff": null, "seller": "たね葉（価格.com掲載）", "note": "ランキングはＰＣあきんど Qoo10店 28,480円（ポイント854・現金差額 +1,520、送料後 +20）。有効な買取価格は家電市場の1社だけ。リンナイ業務用ガス炊飯器（都市ガス13A用）。たね葉の在庫・送料は未確認。一丁目 —／ルデヤ —／wiki —", "shipgone": false, "store": "その他", "badges": [["未確定", "a"], ["買取1社・突出", "w"]], "profit": 2110}, {"rank": 12, "name": "TOSHIBA 東芝 石窯ドーム ER-D7000C-K ブラック", "grade": "B", "buy": 89200, "sale": 100538, "pt": 15169, "cash": -11338, "ptdiff": 3831, "seller": "デンキチWeb Yahoo!店", "note": "価格.com最安はエコロトップ 101,980円。大型送料3,000円を引くとポイント込みで+831。一丁目 —／ルデヤ —／wiki 87,000", "shipgone": false, "store": "Yahoo!", "badges": [["Yahoo!還元頼み", "b"]], "profit": 3831}, {"rank": 26, "name": "iPhone 18 Pro 256GB ブラック MJR54J/A SIMフリー", "grade": "B", "buy": 213200, "sale": 216200, "pt": 6486, "cash": -3000, "ptdiff": 3486, "seller": "らいぶshop Qoo10", "note": "買取コレクターズだけ突出（2番手 211,500）。価格.com最安はディーライズ2号店 229,720円。ポイントはQoo10の予想値。小物送料1,000円を引くとポイント込みで+2,486。一丁目 209,000／ルデヤ 209,500／wiki 209,000", "shipgone": false, "store": "Qoo10", "badges": [["買取1社・突出", "w"]], "profit": 3486}, {"rank": 44, "name": "ASRock アスロック グラフィックボード Radeon RX 9060 XT Challenger 16G", "grade": "B", "buy": 89000, "sale": 97800, "pt": 9779, "cash": -8800, "ptdiff": 979, "seller": "ドスパラ楽天市場店", "note": "価格.comはドスパラ 99,800円の1件だけ。中型送料1,500円を引くとポイント込みで-521。一丁目 86,500／ルデヤ —／wiki 89,000", "shipgone": false, "store": "楽天", "badges": [], "profit": 979}, {"rank": 58, "name": "LEGO レゴ スター・ウォーズ R2-D2 75379 /", "grade": "B", "buy": 9000, "sale": 10214, "pt": 1840, "cash": -1214, "ptdiff": 626, "seller": "楽天ブックス", "note": "買取は2社だけ。価格.com最安は楽天ブックス 11,104円。小物送料1,000円を引くとポイント込みで-374。一丁目 —／ルデヤ —／wiki 9,000", "shipgone": false, "store": "楽天", "badges": [], "profit": 626}, {"rank": 59, "name": "SONY PlayStation 4 ジェット・ブラック 500GB (CUH-2200AB01)", "grade": "B", "buy": 36200, "sale": 39535, "pt": 3949, "cash": -3335, "ptdiff": 614, "seller": "ECJOY!楽天市場店", "note": "買取商店 37,000円は35日前の価格なので使っていない。価格.comの新品最安は月光堂 45,000円。中型送料1,500円を引くとポイント込みで-886。一丁目 —／ルデヤ 36,200／wiki —", "shipgone": false, "store": "楽天", "badges": [["古い高値あり", "m"]], "profit": 614}, {"rank": 61, "name": "Canon 自動撮影デジタルカメラ PowerShot PICK PS PICK(BK) ブラック", "grade": "B", "buy": 16100, "sale": 17233, "pt": 1716, "cash": -1133, "ptdiff": 583, "seller": "ECJOY!楽天市場店", "note": "価格.com最安は秋葉原 アウトレットプラザ 17,521円。小物送料1,000円を引くとポイント込みで-417。一丁目 16,000／ルデヤ —／wiki —", "shipgone": false, "store": "楽天", "badges": [], "profit": 583}, {"rank": 68, "name": "FUJIFILM (富士フィルム) INSTAX MINI SPRINKLES WW 1 [チェキ instax mini 専用フィルム SPRINKLES（スプリンクルズ） 10枚入り]", "grade": "C", "buy": 1520, "sale": 1100, "pt": null, "cash": 420, "ptdiff": null, "seller": "ジョーシン", "note": "チェキフィルム1パック。小物送料1,000円で消える（まとめて送れば1個あたりの送料は下がる）。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+453で実質トントン", "shipgone": true, "store": "その他", "badges": [["送料で消える", "w"], ["実質トントン", "m"], ["在庫未確認", "m"]], "profit": 420}, {"rank": 76, "name": "INSTAX MINI P-SLIDE WW 1 [チェキ instax mini 専用フィルム PHOTO SLIDE 10枚入り]", "grade": "C", "buy": 1450, "sale": 1100, "pt": null, "cash": 350, "ptdiff": null, "seller": "ジョーシン", "note": "買取達人だけ突出（2番手 1,300）。チェキフィルム1パック。小物送料1,000円で消える（#71はAmazonの同じ商品）。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+383で実質トントン", "shipgone": true, "store": "その他", "badges": [["送料で消える", "w"], ["買取1社・突出", "w"], ["実質トントン", "m"], ["在庫未確認", "m"]], "profit": 350}, {"rank": 79, "name": "FUJIFILM (富士フィルム) instax mini 専用フィルム 絵柄入りフレームタイプ ソフトグリッター 10枚入り INSTAX MINI S-GLITTER WW 1", "grade": "C", "buy": 1520, "sale": 1200, "pt": null, "cash": 320, "ptdiff": null, "seller": "ジョーシン", "note": "チェキフィルム1パック。小物送料1,000円で消える。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+356で実質トントン", "shipgone": true, "store": "その他", "badges": [["送料で消える", "w"], ["実質トントン", "m"], ["在庫未確認", "m"]], "profit": 320}, {"rank": 96, "name": "FUJIFILM (富士フィルム) チェキフィルム instax mini PASTEL GALAXY", "grade": "C", "buy": 1400, "sale": 1200, "pt": null, "cash": 200, "ptdiff": null, "seller": "ジョーシン", "note": "買取エノキング 1,410円は23日前の価格なので使っていない。小物送料1,000円で消える。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+236で実質トントン", "shipgone": true, "store": "その他", "badges": [["送料で消える", "w"], ["実質トントン", "m"], ["在庫未確認", "m"], ["古い高値あり", "m"]], "profit": 200}, {"rank": 99, "name": "FUJIFILM チェキ フィルム チェキスクエア用フィルム 「instax SQUARE BLACK」 1パック（10枚入）", "grade": "C", "buy": 1500, "sale": 1320, "pt": null, "cash": 180, "ptdiff": null, "seller": "ジョーシン", "note": "チェキスクエアフィルム1パック。小物送料1,000円で消える。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+219で実質トントン", "shipgone": true, "store": "その他", "badges": [["送料で消える", "w"], ["実質トントン", "m"], ["在庫未確認", "m"]], "profit": 180}, {"rank": 115, "name": "FUJIFILM スクエアフォーマットフィルム INSTAX SQUARE INSTAX SQUARE WW 1(10枚入)", "grade": "C", "buy": 1300, "sale": 1210, "pt": null, "cash": 90, "ptdiff": null, "seller": "ジョーシン", "note": "チェキスクエアフィルム1パック。小物送料1,000円で消える。ジョーシンの入荷検知価格で在庫未確認。ポイント込み+126で実質トントン", "shipgone": true, "store": "その他", "badges": [["送料で消える", "w"], ["実質トントン", "m"], ["在庫未確認", "m"]], "profit": 90}, {"rank": 23, "name": "Nintendo Switch 2 Proコントローラー ゼルダの伝説 40周年 アニバーサリーエディション (ディスプレイスタンド付き) BEE-A-FSTDA", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -3000, "ptdiff": null, "seller": "Amazon", "note": "ランキングはAmazon（価格未表示）。販売価格は価格.comの最安", "shipgone": false, "store": "Amazon", "badges": [], "profit": -3000}, {"rank": 41, "name": "任天堂 Nintendo Switch Lite ニンテンドースイッチライト ターコイズ", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -1999, "ptdiff": null, "seller": "Amazon", "note": "ランキングはAmazon（価格未表示）。販売価格は価格.comの最安（レンタル品は除外）", "shipgone": false, "store": "Amazon", "badges": [], "profit": -1999}, {"rank": 69, "name": "OM Digital Solutions OM SYSTEM OM-5 Mark II 12-45mm F4.0 PRO レンズキット [ブラック]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -20380, "ptdiff": 439, "seller": "ECカレント", "note": "ランキングはECカレント Yahoo! 157,973円。ポイント込み+439で実質トントン", "shipgone": false, "store": "その他", "badges": [["実質トントン", "m"]], "profit": 439}, {"rank": 110, "name": "RICOH リコー デジタルカメラ WG-80 ブラック", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -3826, "ptdiff": 167, "seller": "アキバ流通プラス楽天市場店", "note": "価格.com最安はダイレクトハンズ 楽天市場店 40,980円。ポイント込み+167で実質トントン", "shipgone": false, "store": "楽天", "badges": [["実質トントン", "m"]], "profit": 167}, {"rank": 114, "name": "任天堂 Nintendo Switch Sports Resort [Nintendo Switch 2 専用]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -527, "ptdiff": 130, "seller": "Joshin web 家電とPCの大型専門店", "note": "ランキングはJoshin web 楽天 6,210円。Amazon価格は価格.com掲載分で在庫未確認。ポイント込み+130で実質トントン", "shipgone": false, "store": "その他", "badges": [["実質トントン", "m"], ["在庫未確認", "m"]], "profit": 130}, {"rank": 123, "name": "東芝 VC-PM7A(H) ストームグレー", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -1356, "ptdiff": 85, "seller": "デンキチWeb 楽天市場店", "note": "有効な買取価格は1社だけ。価格.com最安は15,000円。ポイント込み+85で実質トントン", "shipgone": false, "store": "楽天", "badges": [["買取1社・突出", "w"], ["実質トントン", "m"]], "profit": 85}, {"rank": 127, "name": "FUJIFILM (富士フィルム) チェキ用絵柄フィルム instax mini マカロン MACARON WW 1", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -50, "ptdiff": 63, "seller": "ECカレント", "note": "価格.com最安は楽天24 1,798円。ポイント込み+63で実質トントン", "shipgone": false, "store": "その他", "badges": [["実質トントン", "m"]], "profit": 63}, {"rank": 128, "name": "Nintendo Switch ニンテンドーサウンドクロック Alarmo CLO-S-RAAAA", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -1670, "ptdiff": 55, "seller": "Joshin web 家電とPCの大型専門店", "note": "価格.comの12,669円は訳あり品なので使っていない。ポイント込み+55で実質トントン", "shipgone": false, "store": "その他", "badges": [["実質トントン", "m"]], "profit": 55}, {"rank": 132, "name": "カプコン 鬼武者 Way of the Sword [通常版] [PS5]", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -780, "ptdiff": null, "seller": "Amazon", "note": "ランキングはAmazon（価格未表示）。価格.com掲載のAmazonは7,064円（在庫未確認）", "shipgone": false, "store": "Amazon", "badges": [["在庫未確認", "m"]], "profit": -780}, {"rank": 140, "name": "パルックLEDシーリングライト HH-CL1492A", "grade": "C", "buy": null, "sale": null, "pt": null, "cash": -8250, "ptdiff": -2831, "seller": "デンキチWeb Yahoo!店", "note": "有効な買取価格は1社だけ。ランキングはデンキチWeb Yahoo!店 46,095円。ポイント込み-2,831", "shipgone": false, "store": "Yahoo!", "badges": [["買取1社・突出", "w"]], "profit": -2831}];
+const st = { sort: "profit", grade: "すべて", store: "すべて", q: "" };
+try { const sv = JSON.parse(localStorage.getItem("abc-list-" + location.pathname) || "{}"); Object.assign(st, sv, { q: "" }); } catch (e) {}
+function mkChips(id, key, vals) {
+  const box = document.getElementById(id);
+  ["すべて", ...vals].forEach(v => {
+    const b = document.createElement("button");
+    const n = v === "すべて" ? L.length : L.filter(x => x[key] === v).length;
+    b.innerHTML = ""; b.append(v); const c = document.createElement("span"); c.className = "c"; c.textContent = n; b.append(c);
+    b.dataset.v = v;
+    b.addEventListener("click", () => { st[key] = v; save(); drawList(); });
+    box.append(b);
+  });
+}
+const grades = ["A", "B", "C", "保留"].filter(g => L.some(x => x.grade === g));
+const stores = ["Yahoo!", "楽天", "Amazon", "Qoo10", "その他"].filter(s => L.some(x => x.store === s));
+if (!grades.includes(st.grade)) st.grade = "すべて";
+if (!stores.includes(st.store)) st.store = "すべて";
+mkChips("gradeChips", "grade", grades);
+mkChips("storeChips", "store", stores);
+function save() { try { localStorage.setItem("abc-list-" + location.pathname, JSON.stringify({ sort: st.sort, grade: st.grade, store: st.store })); } catch (e) {} }
+document.querySelectorAll("#sortSeg button").forEach(b => b.addEventListener("click", () => { st.sort = b.dataset.sort; save(); drawList(); }));
+document.getElementById("q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); drawList(); });
+function drawList() {
+  document.querySelectorAll("#sortSeg button").forEach(b => b.classList.toggle("on", b.dataset.sort === st.sort));
+  document.querySelectorAll("#gradeChips button").forEach(b => b.classList.toggle("on", b.dataset.v === st.grade));
+  document.querySelectorAll("#storeChips button").forEach(b => b.classList.toggle("on", b.dataset.v === st.store));
+  let rows = L.filter(x => (st.grade === "すべて" || x.grade === st.grade) && (st.store === "すべて" || x.store === st.store)
+    && (!st.q || (x.name + " " + x.seller).toLowerCase().includes(st.q)));
+  const k = st.sort;
+  rows.sort((a, b) => k === "rank" ? a.rank - b.rank
+    : ((b[k] ?? -1e12) - (a[k] ?? -1e12)) || a.rank - b.rank);
+  document.getElementById("lcount").textContent = rows.length + "件表示（全" + L.length + "件）";
+  document.getElementById("rows").replaceChildren(...rows.map((x, i) => {
+    const li = document.createElement("li");
+    const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+    li.append(el("span", "pos-n", String(i + 1)));
+    const mid = el("div", "mid");
+    const a = el("a", "nm", x.name || "（ランキングに該当なし）");
+    a.href = "https://www.google.com/search?q=" + encodeURIComponent(x.name); a.target = "_blank"; a.rel = "noopener";
+    mid.append(a);
+    const m2 = el("div", "meta2");
+    m2.append(el("span", "bd g" + x.grade.toLowerCase(), x.grade === "A" ? "A候補" : x.grade));
+    x.badges.forEach(([t, c]) => m2.append(el("span", "bd " + c, t)));
+    m2.append(el("span", "", "#" + x.rank + "・" + (x.seller || "販売店不明")));
+    if (x.buy != null && x.sale != null) m2.append(el("span", "", "買取 ¥" + x.buy.toLocaleString("ja-JP") + "／販売 ¥" + x.sale.toLocaleString("ja-JP")));
+    mid.append(m2);
+    if (x.note) { const d = el("details"); d.append(el("summary", "", "備考"), el("div", "", x.note)); mid.append(d); }
+    li.append(mid);
+    const rt = el("div", "rt");
+    const useCash = st.sort === "cash" || x.ptdiff == null;
+    const main = useCash ? x.cash : x.ptdiff;
+    rt.append(el("span", "lbl", useCash ? "現金差額" : "ポイント込み"));
+    rt.append(el("span", "big " + (main > 0 ? "pos" : "neg"), yen(main)));
+    if (useCash && x.ptdiff != null) rt.append(el("span", "sm" + (x.ptdiff < 0 ? " neg" : ""), " ポイント込み " + yen(x.ptdiff)));
+    if (!useCash && x.cash != null) rt.append(el("span", "sm" + (x.cash < 0 ? " neg" : ""), " 現金 " + yen(x.cash)));
+    li.append(rt);
+    return li;
+  }));
+}
+drawList();
+</script>
+</body>
+</html>
