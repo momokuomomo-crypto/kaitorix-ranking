@@ -40,7 +40,8 @@ def render_table(lines):
         vals = [r[i] for r in body if i < len(r) and r[i]]
         return bool(vals) and sum(is_num(v) for v in vals) * 2 > len(vals)
     num_cols = {i for i in range(len(head)) if numeric(i)}
-    th = "".join(f'<th class="{"num" if i in num_cols else ""}">{esc(h)}</th>' for i, h in enumerate(head))
+    th = "".join(f'<th class="sortable{" num" if i in num_cols else ""}" data-col="{i}">{esc(h)}</th>'
+                 for i, h in enumerate(head))
     trs = []
     for r in body:
         tds = []
@@ -54,7 +55,7 @@ def render_table(lines):
                     cls.append("neg")
             tds.append(f'<td class="{" ".join(cls)}">{inline(c)}</td>')
         trs.append("<tr>" + "".join(tds) + "</tr>")
-    return f'<div class="table-wrap"><table><thead><tr>{th}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
+    return f'<div class="table-wrap"><table class="stable"><thead><tr>{th}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
 
 
 def render_block(lines):
@@ -157,7 +158,8 @@ def build(md, ranking_rows, cur="abc.html"):
             cls = "conclusion"
         elif h.startswith("追記"):
             cls = "addendum"
-        body.append(f'<section class="{cls}"><h2>{esc(h)}</h2>{render_block(sec["lines"])}</section>')
+        hint = '<p class="sub">列見出しを押すと並べ替えできる（数字の列は1回目が大きい順）。</p>' if "|" in text else ""
+        body.append(f'<section class="{cls}"><h2>{esc(h)}</h2>{hint}{render_block(sec["lines"])}</section>')
 
     cards = "".join(
         f'<a class="card g{g.lower()}" href="#{ {"A": "a", "B": "b", "C": "c"}[g] }"><span class="g">{g}</span><span class="n">{counts.get(g, "?")}</span><span class="u">件</span></a>'
@@ -287,6 +289,29 @@ document.querySelectorAll("#ctable th.sortable").forEach(th => th.addEventListen
 }));
 document.querySelector('#ctable th[data-key="rank"]').classList.add("asc");
 render();
+
+// A表・B表などの静的な表：見出しを押すと並べ替え（数字の列は1回目が大きい順）
+const numOf = s => { const t = s.replace(/[,+¥円\s]/g, ""); return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : null; };
+document.querySelectorAll("table.stable").forEach(table => {
+  const tbody = table.tBodies[0];
+  const orig = [...tbody.rows];
+  let col = null, sdir = 1;
+  table.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => {
+    const c = +th.dataset.col;
+    if (c === col) sdir = -sdir; else { col = c; sdir = th.classList.contains("num") ? -1 : 1; }
+    table.querySelectorAll("th.sortable").forEach(h => h.classList.remove("asc", "desc"));
+    th.classList.add(sdir === 1 ? "asc" : "desc");
+    const rows = [...orig].sort((a, b) => {
+      const x = a.cells[c] ? a.cells[c].textContent.trim() : "", y = b.cells[c] ? b.cells[c].textContent.trim() : "";
+      const nx = numOf(x), ny = numOf(y);
+      if (nx !== null && ny !== null) return (nx - ny) * sdir || orig.indexOf(a) - orig.indexOf(b);
+      if (nx === null && ny !== null) return 1;
+      if (ny === null && nx !== null) return -1;
+      return x.localeCompare(y, "ja") * sdir || orig.indexOf(a) - orig.indexOf(b);
+    });
+    tbody.replaceChildren(...rows);
+  }));
+});
 </script>
 </body>
 </html>
